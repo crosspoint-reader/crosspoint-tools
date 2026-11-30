@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Layout from '../components/Layout.jsx'
+import FontPreview from './fonts/FontPreview.jsx'
 import { Eyebrow } from '../components/ui.jsx'
 import {
   analyzeFontFolder,
@@ -75,6 +76,8 @@ export default function FontsPage() {
   const [progress, setProgress] = useState(null) // { pct, text } or null (hidden)
   const [logLines, setLogLines] = useState(null) // array or null (hidden)
   const [results, setResults] = useState(null) // { files: [{filename,url,byteLength}] } or null
+  const [previewFile, setPreviewFile] = useState(null)
+  const [sample, setSample] = useState('The quick brown fox. 😀 🚀 🦊 🪐 ☀')
 
   // File inputs stay uncontrolled; the folder auto-detect fills them via
   // DataTransfer just like the original page, so filenames show natively.
@@ -334,6 +337,7 @@ export default function FontsPage() {
     setBuilding(true)
     setLogLines([])
     setResults(null)
+    setPreviewFile(null)
     releaseResults()
     setProgress({ pct: 0, text: 'Reading font files...' })
 
@@ -996,6 +1000,12 @@ export default function FontsPage() {
                           </span>
                         )}
                       </div>
+                      <button type="button" aria-expanded={previewFile === f}
+                        aria-label={'Preview ' + f.filename}
+                        onClick={() => setPreviewFile(previewFile === f ? null : f)}
+                        className="ml-auto rounded-md px-2.5 py-1 text-xs font-medium text-brand-600 hover:bg-brand-50">
+                        Preview
+                      </button>
                       <a
                         href={f.url}
                         download={f.filename}
@@ -1006,6 +1016,8 @@ export default function FontsPage() {
                     </li>
                   ))}
                 </ul>
+                {previewFile && <FontPreview key={previewFile.url} file={previewFile}
+                  sample={sample} onSampleChange={setSample} />}
               </div>
             )}
           </div>

@@ -6,12 +6,34 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { buildCpfonts } from './build.js'
-import { FtFace } from './freetype.js'
+import { FtFace, FT_LOAD_NO_BITMAP, FT_LOAD_RENDER, loadFreeType } from './freetype.js'
+import { readRegularStyle } from './preview.js'
 import { defaultFallbackNames, DEFAULT_FALLBACK_FILES } from './fallbacks.js'
 import { FontBuildError, INTERVAL_PRESETS, parseHexRange, resolveIntervals } from './intervals.js'
 import { deriveKernClasses } from './opentype.js'
 
 const FONT = 'scripts/font-builder/default-fallback-fonts/NotoSansHebrew-Regular.ttf'
+
+test('preview reads the rasterized emoji and advance from a generated file', async () => {
+  const bytes = readFileSync('scripts/font-builder/default-fallback-fonts/NotoEmoji-Regular.ttf')
+  const cp = 0x1f680
+  const [file] = await buildCpfonts({
+    family: 'Emoji', sizes: [18], intervals: [[cp, cp]], styles: { regular: bytes },
+    darkenAa: false, forceAutohint: false,
+  })
+  const font = readRegularStyle(file.data.buffer)
+  const face = new FtFace(await loadFreeType(), bytes)
+  try {
+    face.setSize(18)
+    const expected = face.renderGlyph(cp, FT_LOAD_NO_BITMAP | FT_LOAD_RENDER, false)
+    const glyph = font.lookup(cp)
+    assert.deepEqual(glyph.bitmap, expected.bitmap)
+    assert.equal(glyph.advance, expected.advanceX / 16)
+    assert.equal(font.lookup(cp + 1), null)
+  } finally {
+    face.free()
+  }
+})
 
 test('parseHexRange accepts the forms the UI allows', () => {
   assert.deepEqual(parseHexRange('(0x2100-0x214f)'), [0x2100, 0x214f])
