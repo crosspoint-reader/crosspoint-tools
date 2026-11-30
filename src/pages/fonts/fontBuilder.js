@@ -117,6 +117,7 @@ export const INTERVAL_PRESETS = [
   { value: 'cjk-tc', label: 'Chinese', note: '(Traditional)' },
   { value: 'cjk-jp', label: 'Japanese' },
   { value: 'symbols', label: 'Symbols & Arrows' },
+  { value: 'emoji', label: 'Emoji' },
   { value: 'ipa-chars', label: 'IPA characters' },
 ]
 
