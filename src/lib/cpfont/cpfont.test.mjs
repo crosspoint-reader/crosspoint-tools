@@ -7,12 +7,37 @@ import test from 'node:test'
 
 import { buildCpfonts } from './build.js'
 import { FtFace, FT_LOAD_NO_BITMAP, FT_LOAD_RENDER, loadFreeType } from './freetype.js'
-import { readRegularStyle } from './preview.js'
+import { readPreviewStyles } from './preview.js'
 import { defaultFallbackNames, DEFAULT_FALLBACK_FILES } from './fallbacks.js'
 import { FontBuildError, INTERVAL_PRESETS, parseHexRange, resolveIntervals } from './intervals.js'
 import { deriveKernClasses } from './opentype.js'
 
 const FONT = 'scripts/font-builder/default-fallback-fonts/NotoSansHebrew-Regular.ttf'
+
+test('each preview style reads its own glyph bitmap, including sparse style directories', async () => {
+  const styles = {}
+  const labels = ['Regular', 'Bold', 'Italic', 'BoldItalic']
+  for (const label of labels) {
+    styles[label.toLowerCase()] = readFileSync('scripts/screenshots/fonts/Libron/Libron-' + label + '.ttf')
+  }
+  const cp = 0x41
+  const request = { family: 'Libron', sizes: [14], intervals: [[cp, cp]], styles }
+  const [file] = await buildCpfonts(request)
+  const previews = readPreviewStyles(file.data.buffer)
+  assert.deepEqual(previews.map((style) => style.label), ['Regular', 'Bold', 'Italic', 'Bold italic'])
+  for (const [index, bytes] of Object.values(styles).entries()) {
+    const face = new FtFace(await loadFreeType(), bytes)
+    try {
+      face.setSize(14)
+      const expected = face.renderGlyph(cp, FT_LOAD_NO_BITMAP | FT_LOAD_RENDER, false)
+      assert.deepEqual(previews[index].lookup(cp).bitmap, expected.bitmap)
+    } finally {
+      face.free()
+    }
+  }
+  const [sparse] = await buildCpfonts({ ...request, styles: { regular: styles.regular, italic: styles.italic } })
+  assert.deepEqual(readPreviewStyles(sparse.data.buffer).map((style) => style.label), ['Regular', 'Italic'])
+})
 
 test('preview reads the rasterized emoji and advance from a generated file', async () => {
   const bytes = readFileSync('scripts/font-builder/default-fallback-fonts/NotoEmoji-Regular.ttf')
@@ -21,7 +46,7 @@ test('preview reads the rasterized emoji and advance from a generated file', asy
     family: 'Emoji', sizes: [18], intervals: [[cp, cp]], styles: { regular: bytes },
     darkenAa: false, forceAutohint: false,
   })
-  const font = readRegularStyle(file.data.buffer)
+  const [font] = readPreviewStyles(file.data.buffer)
   const face = new FtFace(await loadFreeType(), bytes)
   try {
     face.setSize(18)

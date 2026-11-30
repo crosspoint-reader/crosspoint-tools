@@ -1,10 +1,14 @@
-// The builder always writes regular first in its v4 style directory.
-export function readRegularStyle(buffer) {
+const STYLE_LABELS = ['Regular', 'Bold', 'Italic', 'Bold italic']
+
+export function readPreviewStyles(buffer) {
   const view = new DataView(buffer)
-  const toc = 32
-  if (view.getUint16(8, true) !== 4 || view.getUint8(toc) !== 0) {
+  if (view.getUint16(8, true) !== 4 || !view.getUint8(12)) {
     throw new Error('Unsupported font preview format')
   }
+  return Array.from({ length: view.getUint8(12) }, (_, index) => readStyle(view, 32 + index * 32))
+}
+
+function readStyle(view, toc) {
   const intervals = view.getUint32(toc + 24, true)
   const count = view.getUint32(toc + 4, true)
   const glyphs = intervals + count * 12
@@ -29,14 +33,19 @@ export function readRegularStyle(buffer) {
           width: view.getUint8(entry), height: view.getUint8(entry + 1),
           advance: view.getUint16(entry + 2, true) / 16,
           left: view.getInt16(entry + 4, true), top: view.getInt16(entry + 6, true),
-          bitmap: new Uint8Array(buffer, bitmaps + view.getUint32(entry + 12, true), view.getUint16(entry + 8, true)),
+          bitmap: new Uint8Array(view.buffer, bitmaps + view.getUint32(entry + 12, true), view.getUint16(entry + 8, true)),
         }
       }
     }
     return null
   }
 
-  return { lookup, ascent: view.getInt16(toc + 13, true), descent: view.getInt16(toc + 15, true) }
+  return {
+    label: STYLE_LABELS[view.getUint8(toc)],
+    lookup,
+    ascent: view.getInt16(toc + 13, true),
+    descent: view.getInt16(toc + 15, true),
+  }
 }
 
 export function paintSample(canvas, font, text) {
