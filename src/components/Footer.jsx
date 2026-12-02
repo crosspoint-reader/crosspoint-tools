@@ -19,6 +19,7 @@ const COLUMNS = [
       { name: 'Advanced flash controls', href: '/debug', route: true },
       { name: 'Unlock Tool', href: '/unlock', route: true },
       { name: 'Register for KoSync', href: '/kosync', route: true },
+      { name: 'CrossPoint for Android', href: 'https://android.crosspointreader.com' },
     ],
   },
   {
