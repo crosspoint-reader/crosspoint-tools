@@ -6,6 +6,7 @@ import Features from './home/Features.jsx'
 import Community from './home/Community.jsx'
 import PressQuotes from './home/PressQuotes.jsx'
 import CommunityStats from './home/CommunityStats.jsx'
+import AtAGlance from './home/AtAGlance.jsx'
 import './home/home.css'
 
 // Services CrossPoint Sync connects to; icons are copied from the crosspoint-sync repo.
@@ -99,6 +100,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <AtAGlance />
 
         <section className="home-start home-wrap"><div><h2>Your next read starts here.</h2></div><div><Button as={Link} to="/devices" variant="primary">Shop readers ↗</Button><Button as={Link} to="/install">Install CrossPoint →</Button></div></section>
       </div>

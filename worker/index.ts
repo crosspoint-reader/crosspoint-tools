@@ -200,8 +200,11 @@ function withPageMeta(url: URL, res: Response): Response {
   const rewriter = new HTMLRewriter()
     .on(SEO_SELECTOR, remove)
     .on('head', { element: (el) => { el.append(pageHead(url.pathname), { html: true }); } });
-  // index.html contains the prerendered homepage; other routes render their own UI.
-  if (url.pathname !== '/') rewriter.on('#root', { element: (el) => { el.setInnerContent(''); } });
+  // Prerendered routes (scripts/prerender.mjs) keep their markup. The SPA
+  // fallback is index.html, whose prerendered homepage must not show on other routes.
+  rewriter.on('#root', { element: (el) => {
+    if (el.getAttribute('data-prerendered') !== url.pathname) el.setInnerContent('');
+  } });
   return rewriter.transform(res);
 }
 

@@ -93,6 +93,23 @@ const PAGES: Record<string, PageMeta> = {
     title: 'Blog',
     description: 'Updates and announcements from the CrossPoint Reader project.',
   },
+  // Task guides; bodies live in guides/<slug>.md.
+  '/guides/send-books-from-calibre': {
+    title: 'Send Books from Calibre over Wi-Fi',
+    description: 'Send EPUBs from Calibre to a CrossPoint e-reader over Wi-Fi with the CrossPoint Calibre plugin. No cable or SD card needed.',
+  },
+  '/guides/sync-reading-progress': {
+    title: 'Sync Reading Progress with KOReader and Your Phone',
+    description: 'Keep your place between a CrossPoint e-reader, KOReader, and phone apps using free CrossPoint Sync or any KOReader sync server.',
+  },
+  '/guides/opds-catalogs': {
+    title: 'Browse OPDS Catalogs on a Pocket E-Reader',
+    description: 'Browse and download books from OPDS 1.x and 2.0 catalogs, including Calibre Content Server, directly on a CrossPoint e-reader.',
+  },
+  '/guides/footnotes-and-hyphenation': {
+    title: 'Footnotes and Hyphenation on a Small E-Reader',
+    description: 'How CrossPoint handles EPUB footnotes, links, and language-aware hyphenation on small e-ink readers like the Xteink X4.',
+  },
   '/brand': {
     title: 'Brand Kit',
     description: 'Download the CrossPoint Reader logo, icon, and mark as SVG and PNG, plus brand colors and type.',
@@ -143,12 +160,25 @@ export function isPage(pathname: string): boolean {
     (path.startsWith('/blog/') && Object.hasOwn(posts, path.slice(6)))
 }
 
-export function sitemapXml(): string {
-  const paths = [...Object.keys(PAGES).filter((path) => !PAGES[path].noindex),
+// Every indexable path: public pages, then blog posts.
+export function publicPaths(): string[] {
+  return [...Object.keys(PAGES).filter((path) => !PAGES[path].noindex),
     ...Object.keys(posts).map((slug) => '/blog/' + slug)]
+}
+
+// Only dates we actually know: a post's publish date, and the newest post for /blog.
+function lastmod(path: string): string | undefined {
+  if (path.startsWith('/blog/')) return posts[path.slice(6)]?.date
+  if (path === '/blog') return Object.values(posts).map((p) => p.date).sort().pop()
+}
+
+export function sitemapXml(): string {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    paths.map((path) => `<url><loc>${escapeHtml(canonicalUrl(path))}</loc></url>`).join('') + '</urlset>'
+    publicPaths().map((path) => {
+      const date = lastmod(path)
+      return `<url><loc>${escapeHtml(canonicalUrl(path))}</loc>${date ? `<lastmod>${escapeHtml(date.slice(0, 10))}</lastmod>` : ''}</url>`
+    }).join('') + '</urlset>'
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
