@@ -8,7 +8,9 @@ test('canonical URLs normalize trailing slashes', () => {
 })
 test('sitemap includes public pages and articles, excludes private and removed pages', () => {
   const xml = sitemapXml()
-  for (const path of ['/install', '/devices', '/blog/release-2.0.0']) assert.ok(xml.includes(canonicalUrl(path)))
+  for (const path of ['/install', '/devices', '/blog/release-2.0.0', '/guides/opds-catalogs']) assert.ok(xml.includes(canonicalUrl(path)))
+  assert.match(xml, /release-2\.0\.0<\/loc><lastmod>2026-11-01<\/lastmod>/)
+  assert.ok(!xml.includes('/install</loc><lastmod>'), 'no invented dates for undated pages')
   for (const path of ['/admin', '/login', '/insider', '/theme-builder']) assert.ok(!xml.includes(canonicalUrl(path)))
 })
 test('unknown and removed routes cannot masquerade as indexed homepages', () => {

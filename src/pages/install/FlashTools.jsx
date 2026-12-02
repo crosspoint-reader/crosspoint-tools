@@ -215,7 +215,7 @@ const DEBUG_REPAIR_MODELS = new Set(['x3', 'x4', 'x4pro'])
 // baudrate: real wire speed through a USB-UART bridge; native USB (S3)
 // ignores it. The M5Paper's CP2104 bridge drops out at 921600 on macOS, so
 // it stays a tier lower.
-const DEVICE_INSTALLS = {
+export const DEVICE_INSTALLS = {
   sticky: {
     name: 'Seeed Sticky',
     // These are the exact four-part package settings used by Seeed's

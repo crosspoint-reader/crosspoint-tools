@@ -200,8 +200,11 @@ function withPageMeta(url: URL, res: Response): Response {
   const rewriter = new HTMLRewriter()
     .on(SEO_SELECTOR, remove)
     .on('head', { element: (el) => { el.append(pageHead(url.pathname), { html: true }); } });
-  // index.html contains the prerendered homepage; other routes render their own UI.
-  if (url.pathname !== '/') rewriter.on('#root', { element: (el) => { el.setInnerContent(''); } });
+  // Prerendered routes (scripts/prerender.mjs) keep their markup. The SPA
+  // fallback is index.html, whose prerendered homepage must not show on other routes.
+  rewriter.on('#root', { element: (el) => {
+    if (el.getAttribute('data-prerendered') !== url.pathname) el.setInnerContent('');
+  } });
   return rewriter.transform(res);
 }
 
@@ -988,7 +991,10 @@ async function handleReleaseFirmware(
       // e.g. ?device=x4 keeps working on releases that ship both.
       ? release.assets.find(a => a.name !== 'firmware.bin' && parseReleaseAsset(a.name).devices.includes(requestedDevice)) ||
         release.assets.find(a => parseReleaseAsset(a.name).devices.includes(requestedDevice))
-      : release.assets.find(a => a.name === 'firmware.bin');
+      // No params = X3/X4 build; releases without the legacy firmware.bin
+      // (e.g. 2.1.0rc) only ship crosspoint-<ver>-x3-x4.bin.
+      : release.assets.find(a => a.name === 'firmware.bin') ||
+        release.assets.find(a => parseReleaseAsset(a.name).devices.includes('x4'));
   if (!firmwareAsset) {
     return json({ error: 'Requested firmware is not in the latest release' }, 404, headers);
   }

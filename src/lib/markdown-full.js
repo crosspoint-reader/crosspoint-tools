@@ -54,6 +54,10 @@ export function createMarkdownRenderer({ imageBase = '', imageRelativePrefix = '
       /<img([^>]+)src=["']([^"']+)["']/gi,
       (_, before, src) => `<img${before}src="${rewriteImage(src, imageBase, imageRelativePrefix)}"`
     )
-    return DOMPurify.sanitize(marked.parse(source), { ADD_ATTR: ['id', 'target'] })
+    const html = marked.parse(source)
+    // Without a DOM (build-time prerender of the repo's own markdown) DOMPurify
+    // has no sanitize(); the browser always sanitizes, including remote docs.
+    if (typeof DOMPurify.sanitize !== 'function') return html
+    return DOMPurify.sanitize(html, { ADD_ATTR: ['id', 'target'] })
   }
 }

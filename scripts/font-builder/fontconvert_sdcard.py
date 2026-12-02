@@ -79,6 +79,8 @@ INTERVAL_PRESETS = {
     "symbols":     [(0x2070, 0x209F), (0x20A0, 0x20CF), (0x2150, 0x218F),
                     (0x2190, 0x21FF), (0x2200, 0x22FF), (0x2500, 0x257F),
                     (0x25A0, 0x25FF), (0x2600, 0x26FF), (0x2700, 0x27BF)],
+    "emoji":       [(0x2600, 0x27BF), (0x1F300, 0x1F64F), (0x1F680, 0x1F6FF),
+                    (0x1F900, 0x1F9FF), (0x1FA70, 0x1FAFF)],
     # Composite preset for English-language literary fiction including scifi/popsci.
     # Includes default coverage so selecting reading preserves the old behavior.
     # Greek for physics terms, math operators, geometric shapes, uncommon
