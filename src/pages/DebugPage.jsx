@@ -15,8 +15,13 @@ import {
   fetchFlashAsset,
   fetchReleaseFirmware,
   fetchDeviceBuildFirmware,
+  fetchBetaBuilds,
+  fetchDeviceBuildList,
+  fetchRcInfo,
 } from '../lib/flasher.js'
 import { fmtHex, fmtSize, hexPreview, identifyFirmwareData } from './debug/helpers.js'
+import { DEVICES } from '../lib/devices.ts'
+import { DEVICE_INSTALLS } from './install/FlashTools.jsx'
 
 // Devices the debug tools can target. The chip is checked against the
 // connected device before anything is written, mirroring MODEL_CHIPS in
@@ -71,6 +76,107 @@ const btnBase =
 const btnPrimary = `${btnBase} bg-brand-700 text-white hover:bg-brand-800 focus-visible:outline-brand-500`
 const btnDark = `${btnBase} bg-stone-900 text-white shadow-sm hover:bg-stone-700 focus-visible:outline-stone-900`
 const btnOutline = `${btnBase} bg-stone-50 text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50`
+
+// Bundled bootloaders: full-install devices from FlashTools plus the Xteink
+// ones the repair tool writes.
+const BOOTLOADERS = {
+  x4: '/firmware/bootloader.bin',
+  x3: '/firmware/bootloader.bin',
+  x4pro: '/firmware/x4pro-bootloader.bin',
+  ...Object.fromEntries(Object.entries(DEVICE_INSTALLS).map(([id, d]) => [id, d.bootloader])),
+}
+
+// Visible betas, the latest RC and the bundled bootloader for one device, as
+// plain download links.
+function BuildArchive() {
+  const [device, setDevice] = useState('')
+  const [data, setData] = useState({})
+
+  useEffect(() => {
+    if (!device || data[device]) return
+    const isXteinkC3 = device === 'x3' || device === 'x4'
+    Promise.all([
+      isXteinkC3 ? fetchBetaBuilds().catch(() => []) : Promise.resolve([]),
+      fetchDeviceBuildList(device).catch(() => []),
+      fetchRcInfo(),
+    ]).then(([betas, builds, rc]) => {
+      // Same visibility rules as the homepage flasher.
+      const rcAsset =
+        rc.enabled && rc.release && !rc.hiddenDevices.includes(device)
+          ? rc.release.assets.find((a) => a.devices.includes(device))
+          : null
+      const rows = [
+        ...betas
+          .filter((b) => !(b.hiddenDevices || []).includes(device))
+          .map((b) => ({
+            group: 'Beta',
+            label: b.title || b.name,
+            meta: [b.version, b.createdAt && new Date(b.createdAt).toLocaleDateString(), b.firmwareSize && fmtSize(b.firmwareSize)],
+            href: `/api/beta/${b.id}/firmware`,
+            filename: `beta-${b.id}.bin`,
+          })),
+        ...builds.slice().reverse().map((b) => ({
+          group: 'Beta',
+          label: b.name,
+          meta: [b.uploadedAt && new Date(b.uploadedAt).toLocaleDateString(), b.firmwareSize && fmtSize(b.firmwareSize)],
+          href: b.id ? `/api/device-build/${device}/${b.id}/firmware` : `/api/device-build/${device}/firmware`,
+          filename: `${device}-beta-${b.id || 'legacy'}.bin`,
+        })),
+        ...(rcAsset
+          ? [{
+              group: 'Release candidate',
+              label: rc.release.name,
+              meta: [rcAsset.name, rc.release.publishedAt && new Date(rc.release.publishedAt).toLocaleDateString(), fmtSize(rcAsset.size)],
+              href: `/api/rc/firmware?device=${device}`,
+              filename: rcAsset.name,
+            }]
+          : []),
+        ...(BOOTLOADERS[device]
+          ? [{ group: 'Bootloader', label: BOOTLOADERS[device].split('/').pop(), meta: [], href: BOOTLOADERS[device], filename: BOOTLOADERS[device].split('/').pop() }]
+          : []),
+      ]
+      setData((prev) => ({ ...prev, [device]: rows }))
+    })
+  }, [device, data])
+
+  const rows = data[device]
+  return (
+    <>
+      <select
+        aria-label="Device for build archive"
+        value={device}
+        onChange={(e) => setDevice(e.target.value)}
+        className="mt-4 w-full rounded-md border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-700"
+      >
+        <option value="">Select a device…</option>
+        {DEVICES.map((d) => (
+          <option key={d.id} value={d.id}>
+            {d.name}
+          </option>
+        ))}
+      </select>
+      {device && !rows ? <p className="mt-3 text-sm text-stone-400">Loading…</p> : null}
+      {rows && !rows.length ? <p className="mt-3 text-sm text-stone-400">Nothing uploaded for this device.</p> : null}
+      {rows?.length ? (
+        <ul className="mt-3 divide-y divide-stone-200 rounded-md ring-1 ring-stone-200">
+          {rows.map((r) => (
+            <li key={r.href} className="flex items-center justify-between gap-3 px-3 py-2">
+              <div className="min-w-0">
+                <div className="truncate text-sm font-medium text-stone-900">{r.label}</div>
+                <div className="truncate font-mono text-[11px] text-stone-400">
+                  {[r.group, ...r.meta.filter(Boolean)].join(' · ')}
+                </div>
+              </div>
+              <a href={r.href} download={r.filename} className={`${btnOutline} shrink-0`}>
+                .bin
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  )
+}
 
 const inputClass =
   'min-w-0 flex-1 rounded-md border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-700 file:mr-3 file:rounded file:border-0 file:bg-stone-100 file:px-2 file:py-1 file:font-mono file:text-xs file:text-stone-600'
@@ -835,6 +941,14 @@ export default function DebugPage() {
                     Download firmware
                   </button>
                 </div>
+              </ToolCard>
+
+              <ToolCard title="Betas, RC and bootloaders">
+                <p className="mt-1 text-base text-stone-600 sm:text-sm">
+                  Visible betas, the latest release candidate, and the bundled bootloader for a device, each as a
+                  separate <Mono>.bin</Mono>.
+                </p>
+                <BuildArchive />
               </ToolCard>
 
               <ToolCard title="Read partition table">
