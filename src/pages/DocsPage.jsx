@@ -3,6 +3,7 @@
 // Port of public/docs.html — same data sources, rendering pipeline, deep-link
 // hash handling and scroll behavior, restyled in the Free-Ink docs shell.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
 import { Eyebrow } from '../components/ui.jsx'
 import { createMarkdownRenderer } from '../lib/markdown-full.js'
@@ -25,6 +26,14 @@ const FILES = [
   { name: 'sd-card-fonts.md', label: 'SD Card Fonts', download_url: `${RAW_BASE}/docs/sd-card-fonts.md` },
   { name: 'dictionary.md', label: 'Dictionary', download_url: `${RAW_BASE}/docs/dictionary.md` },
   { name: 'focus-reading.md', label: 'Focus Reading Metrics', download_url: `${RAW_BASE}/docs/focus-reading.md` },
+]
+
+// Site-hosted guides (guides/*.md), prerendered so search and AI tools can read them.
+const GUIDES = [
+  ['/guides/send-books-from-calibre', 'Send books from Calibre'],
+  ['/guides/sync-reading-progress', 'Sync reading progress'],
+  ['/guides/opds-catalogs', 'Browse OPDS catalogs'],
+  ['/guides/footnotes-and-hyphenation', 'Footnotes and hyphenation'],
 ]
 
 function toLabel(filename) {
@@ -245,6 +254,18 @@ export default function DocsPage() {
                       </li>
                     )
                   })}
+                </ul>
+                <p className="mt-6 font-mono text-xs font-medium tracking-wide text-stone-400 uppercase">
+                  How-to guides
+                </p>
+                <ul className="mt-3 space-y-0.5">
+                  {GUIDES.map(([to, label]) => (
+                    <li key={to}>
+                      <Link to={to} className="block rounded-md px-3 py-1.5 text-sm text-stone-600 transition hover:bg-stone-100 hover:text-stone-900">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </nav>
             </aside>
