@@ -194,14 +194,24 @@ export function extractKerning(font, codepoints, ppem, charIndices, log) {
 
   // Fonts often ship the same pairs in both the legacy kern table and the
   // GPOS 'kern' feature (DejaVu Sans does). Shapers use one or the other, never
-  // both: like HarfBuzz, read the legacy table only when GPOS has no 'kern'
-  // feature. Summing them doubles every pair.
+  // both, so summing them doubles every pair. Like HarfBuzz, prefer GPOS; fall
+  // back to the legacy table when the GPOS 'kern' feature has no PairPos
+  // lookups (the only kind read below), so fonts whose GPOS kerning is
+  // contextual-only keep their legacy kerning.
   const gposKernLookups = font.GPOS ? featureLookupIndexes(font.GPOS, ['kern']) : new Set()
+  let gposHasPairPos = false
+  for (const lookupIndex of gposKernLookups) {
+    const lookup = lazyGet(font.GPOS.lookupList, lookupIndex)
+    if (!lookup) continue
+    for (const subtable of lookup.subTables) {
+      if (unwrapSubtable(lookup, subtable, 9).effectiveType === 2) gposHasPairPos = true
+    }
+  }
 
   // 1. Legacy kern table, only as a fallback. fontTools only decodes format 0
   //    subtables (others carry no kernTable attribute), so only format 0 is
   //    read here too.
-  if (font.kern && gposKernLookups.size === 0) {
+  if (font.kern && !gposHasPairPos) {
     for (const table of font.kern.tables ?? []) {
       // fontkit keys the subtable's VersionedStruct on the parent's `format`
       // field, so the format lives on the table and only `pairs` on the
