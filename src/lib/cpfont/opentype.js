@@ -192,14 +192,31 @@ export function extractKerning(font, codepoints, ppem, charIndices, log) {
 
   const rawKern = new Map() // "leftGlyph,rightGlyph" -> design units
 
-  // 1. Legacy kern table. fontTools only decodes format 0 subtables (others
-  //    carry no kernTable attribute), so only format 0 is read here too.
-  if (font.kern) {
+  // Fonts often ship the same pairs in both the legacy kern table and the
+  // GPOS 'kern' feature (DejaVu Sans does). Shapers use one or the other, never
+  // both, so summing them doubles every pair. Like HarfBuzz, prefer GPOS; fall
+  // back to the legacy table when the GPOS 'kern' feature has no PairPos
+  // lookups (the only kind read below), so fonts whose GPOS kerning is
+  // contextual-only keep their legacy kerning.
+  const gposKernLookups = font.GPOS ? featureLookupIndexes(font.GPOS, ['kern']) : new Set()
+  let gposHasPairPos = false
+  for (const lookupIndex of gposKernLookups) {
+    const lookup = lazyGet(font.GPOS.lookupList, lookupIndex)
+    if (!lookup) continue
+    for (const subtable of lookup.subTables) {
+      if (unwrapSubtable(lookup, subtable, 9).effectiveType === 2) gposHasPairPos = true
+    }
+  }
+
+  // 1. Legacy kern table, only as a fallback. fontTools only decodes format 0
+  //    subtables (others carry no kernTable attribute), so only format 0 is
+  //    read here too.
+  if (font.kern && !gposHasPairPos) {
     for (const table of font.kern.tables ?? []) {
       // fontkit keys the subtable's VersionedStruct on the parent's `format`
       // field, so the format lives on the table and only `pairs` on the
       // subtable. Reading format off the subtable silently drops every legacy
-      // kern pair, which halves kerning for fonts that ship both tables.
+      // kern pair.
       if (table.format !== 0 || !table.subtable) continue
       for (const pair of table.subtable.pairs ?? []) {
         if (!glyphToCps.has(pair.left) || !glyphToCps.has(pair.right)) continue
@@ -209,8 +226,8 @@ export function extractKerning(font, codepoints, ppem, charIndices, log) {
   }
 
   // 2. GPOS 'kern' feature
-  if (font.GPOS) {
-    for (const lookupIndex of featureLookupIndexes(font.GPOS, ['kern'])) {
+  if (gposKernLookups.size > 0) {
+    for (const lookupIndex of gposKernLookups) {
       const lookup = lazyGet(font.GPOS.lookupList, lookupIndex)
       if (!lookup) continue
       for (const subtable of lookup.subTables) {
