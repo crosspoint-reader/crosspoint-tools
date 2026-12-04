@@ -106,9 +106,10 @@ test('boot-region install verifies the partition table by MD5, without a bulk re
   await assert.rejects(run(true), /did not verify/)
 })
 
-test('boot-region reinstall keeps NVS only when the device already has the layout', async () => {
+test('boot-region install never writes NVS, whatever layout the device had', async () => {
   const pt = buildPartitionTableBinary(CROSSPOINT_PARTITION_TABLE)
-  const run = async ({ existingPt, keepNvsIfLayoutMatches }) => {
+  const nvs = CROSSPOINT_PARTITION_TABLE.find((p) => p.type === 'data-nvs')
+  const run = async (existingPt) => {
     const flash = new Map([[0x8000, existingPt]])
     const writes = []
     const flasher = new CrossPointFlasher({})
@@ -116,7 +117,7 @@ test('boot-region reinstall keeps NVS only when the device already has the layou
       flasher.espLoader = {
         writeFlash: async ({ fileArray }) => {
           for (const f of fileArray) {
-            writes.push(f.address)
+            writes.push([f.address, f.address + f.data.length])
             flash.set(f.address, f.data)
           }
         },
@@ -127,14 +128,12 @@ test('boot-region reinstall keeps NVS only when the device already has the layou
       }
     }
     flasher.disconnect = async () => {}
-    const { nvsPreserved } = await flasher.repairBootRegion(CROSSPOINT_PARTITION_TABLE, { keepNvsIfLayoutMatches })
-    return { nvsPreserved, nvsWritten: writes.includes(0x9000) }
+    await flasher.repairBootRegion(CROSSPOINT_PARTITION_TABLE)
+    return writes.some(([start, end]) => start < nvs.offset + nvs.size && end > nvs.offset)
   }
 
-  const otherPt = new Uint8Array(0x1000).fill(0xff)
-  assert.deepEqual(await run({ existingPt: pt, keepNvsIfLayoutMatches: true }), { nvsPreserved: true, nvsWritten: false })
-  assert.deepEqual(await run({ existingPt: otherPt, keepNvsIfLayoutMatches: true }), { nvsPreserved: false, nvsWritten: true })
-  assert.deepEqual(await run({ existingPt: pt, keepNvsIfLayoutMatches: false }), { nvsPreserved: false, nvsWritten: true })
+  assert.equal(await run(pt), false)
+  assert.equal(await run(new Uint8Array(0x1000).fill(0xff)), false)
 })
 
 // Fake esptool-js loader whose transport replays `packets` (data packets, then

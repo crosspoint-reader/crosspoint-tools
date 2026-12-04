@@ -999,8 +999,10 @@ export class CrossPointFlasher {
   // Recovers a device whose partition table sector was overwritten (e.g. a
   // firmware image flashed at 0x0 with a generic esptool guide, which runs
   // through the bootloader, PT, NVS, otadata, and the head of app0). Writes
-  // a known-good PT at 0x8000 and blanks NVS + otadata so the bootloader
-  // starts from a clean default; optionally restores a bootloader at 0x0
+  // a known-good PT at 0x8000 and blanks otadata so the bootloader starts
+  // from a clean default. NVS is never written: it holds the firmware's
+  // per-device secret, and blanking it orphans every book key wrapped to the
+  // device; optionally restores a bootloader at 0x0
   // (ESP32-C3 boots the 2nd-stage bootloader from offset 0) and writes
   // firmware into app0 (blank otadata makes the bootloader pick app0, so no
   // boot-selector write is needed). Without firmwareData, firmware still
@@ -1017,8 +1019,6 @@ export class CrossPointFlasher {
     partitionTableData = null,
     firmwareData = null,
     otadataData = null,
-    preserveNvs = false,
-    keepNvsIfLayoutMatches = false,
     flashSize = 'keep',
     flashMode = 'keep',
     flashFreq = 'keep',
@@ -1085,35 +1085,16 @@ export class CrossPointFlasher {
     await this.connect();
     step(0, 'done');
 
-    const partitionBinary = partitionTableData || buildPartitionTableBinary(table);
-    // keepNvsIfLayoutMatches: a reinstall over a device that already has this
-    // exact partition table keeps NVS, as an OTA update would. NVS holds the
-    // firmware's per-device secret, and blanking it orphans every book key
-    // wrapped to the device. A first install over another layout still blanks
-    // it. Compared by MD5, not read back (see the verify step below).
-    let keepNvs = preserveNvs;
-    if (!keepNvs && keepNvsIfLayoutMatches) {
-      try {
-        const current = await this.espLoader.flashMd5sum(0x8000, partitionBinary.length);
-        keepNvs = current === this.espLoader.toHex(md5(partitionBinary));
-      } catch {
-        keepNvs = false;
-      }
-    }
-
     step(1, 'running');
     const fileArray = [];
     if (bootloaderData) {
       fileArray.push({ data: bootloaderData, address: bootloaderOffset });
     }
+    const partitionBinary = partitionTableData || buildPartitionTableBinary(table);
     fileArray.push({ data: partitionBinary, address: 0x8000 });
-    // Repair flows normally blank NVS and otadata because erased flash is the
-    // state firmware knows how to initialize from. A packaged install can
-    // preserve NVS to reproduce an upstream four-part image exactly. An
-    // explicit otadataData image (boot_app0.bin) overrides blank otadata.
-    if (!keepNvs) {
-      fileArray.push({ data: new Uint8Array(nvs.size).fill(0xFF), address: nvs.offset });
-    }
+    // NVS is left as it is (see above). Otadata is blanked because erased
+    // flash is the state firmware knows how to initialize from; an explicit
+    // otadataData image (boot_app0.bin) overrides that.
     if (otadataData) {
       fileArray.push({ data: otadataData, address: otadata.offset });
     } else {
@@ -1147,7 +1128,7 @@ export class CrossPointFlasher {
     await this.disconnect(skipReset);
     step(3, 'done');
 
-    return { partitions: readBack, nvsPreserved: keepNvs };
+    return { partitions: readBack };
   }
 }
 

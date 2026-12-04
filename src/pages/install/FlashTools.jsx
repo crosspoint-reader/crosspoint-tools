@@ -229,7 +229,6 @@ export const DEVICE_INSTALLS = {
     flashSize: '16MB',
     flashMode: 'dio',
     flashFreq: '80m',
-    preserveNvs: true,
     resetAfterReconnect: true,
     after: 'Press and hold the power button (top right) until the device boots.',
   },
@@ -948,10 +947,6 @@ export default function FlashTools() {
         partitionTableData,
         firmwareData: firmware,
         otadataData,
-        preserveNvs: install.preserveNvs,
-        // Reinstalls keep NVS (device secret, settings) when the layout is
-        // already CrossPoint's; blanking it locked protected books.
-        keepNvsIfLayoutMatches: true,
         flashSize: install.flashSize,
         flashMode: install.flashMode,
         flashFreq: install.flashFreq,
