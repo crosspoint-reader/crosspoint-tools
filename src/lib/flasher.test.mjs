@@ -106,6 +106,36 @@ test('boot-region install verifies the partition table by MD5, without a bulk re
   await assert.rejects(run(true), /did not verify/)
 })
 
+test('boot-region install never writes NVS, whatever layout the device had', async () => {
+  const pt = buildPartitionTableBinary(CROSSPOINT_PARTITION_TABLE)
+  const nvs = CROSSPOINT_PARTITION_TABLE.find((p) => p.type === 'data-nvs')
+  const run = async (existingPt) => {
+    const flash = new Map([[0x8000, existingPt]])
+    const writes = []
+    const flasher = new CrossPointFlasher({})
+    flasher.connect = async () => {
+      flasher.espLoader = {
+        writeFlash: async ({ fileArray }) => {
+          for (const f of fileArray) {
+            writes.push([f.address, f.address + f.data.length])
+            flash.set(f.address, f.data)
+          }
+        },
+        flashMd5sum: async (addr, size) =>
+          createHash('md5').update(flash.get(addr).subarray(0, size)).digest('hex'),
+        toHex: (b) => Buffer.from(b).toString('hex'),
+        readFlash: async () => { throw new Error('bulk read must not be used') },
+      }
+    }
+    flasher.disconnect = async () => {}
+    await flasher.repairBootRegion(CROSSPOINT_PARTITION_TABLE)
+    return writes.some(([start, end]) => start < nvs.offset + nvs.size && end > nvs.offset)
+  }
+
+  assert.equal(await run(pt), false)
+  assert.equal(await run(new Uint8Array(0x1000).fill(0xff)), false)
+})
+
 // Fake esptool-js loader whose transport replays `packets` (data packets, then
 // the stub's MD5 digest) and records what the flasher sends back.
 function fakeReadFlashLoader(packets) {

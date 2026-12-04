@@ -535,7 +535,6 @@ export default function DebugPage() {
   const repairLayoutRef = useRef(null)
   const repairBootloaderRef = useRef(null)
   const repairFlashOsRef = useRef(null)
-  const repairPreserveNvsRef = useRef(null)
   const fullFlashFileRef = useRef(null)
   const lastDownloadRef = useRef(null)
 
@@ -721,7 +720,6 @@ export default function DebugPage() {
       const { partitions } = await flasher.repairBootRegion(table, {
         bootloaderData,
         firmwareData,
-        preserveNvs: repairPreserveNvsRef.current?.checked ?? true,
         onProgress: setProgress,
         onStepChange: (idx, label, state) => {
           if (state === 'running') setStatusText(`${label}...`)
@@ -1008,7 +1006,7 @@ export default function DebugPage() {
             <ToolCard title="Repair partition layout and boot region">
               <p className="mt-1 text-base text-stone-600 sm:text-sm">
                 Use this when flashing reports a missing OTA partition or says stock firmware will not fit in an app
-                slot. The repair preserves NVS by default, rewrites the boot region, and resets the OTA selector.
+                slot. The repair leaves NVS untouched, rewrites the boot region, and resets the OTA selector.
               </p>
               {repairForStock ? (
                 <p className="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-base text-amber-800 sm:text-sm">
@@ -1091,21 +1089,6 @@ export default function DebugPage() {
                     {repairDeviceId === 'x4pro'
                       ? 'Flash the current X4 Pro build after repair'
                       : 'Flash the latest stable CrossPoint firmware after repair'}
-                  </span>
-                </label>
-                <label className="flex items-start gap-2 text-base text-stone-600 sm:text-sm">
-                  <input
-                    ref={repairPreserveNvsRef}
-                    name="repair-preserve-nvs"
-                    type="checkbox"
-                    defaultChecked
-                    className="mt-0.5 size-4 rounded border-stone-300 accent-brand-500"
-                  />
-                  <span>
-                    Preserve device settings (NVS)
-                    <span className="mt-0.5 block text-xs text-stone-400">
-                      Uncheck only if NVS is corrupt and you intentionally want to erase device settings.
-                    </span>
                   </span>
                 </label>
               </div>
