@@ -949,6 +949,9 @@ export default function FlashTools() {
         firmwareData: firmware,
         otadataData,
         preserveNvs: install.preserveNvs,
+        // Reinstalls keep NVS (device secret, settings) when the layout is
+        // already CrossPoint's; blanking it locked protected books.
+        keepNvsIfLayoutMatches: true,
         flashSize: install.flashSize,
         flashMode: install.flashMode,
         flashFreq: install.flashFreq,

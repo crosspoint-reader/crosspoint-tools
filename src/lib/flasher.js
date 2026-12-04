@@ -1018,6 +1018,7 @@ export class CrossPointFlasher {
     firmwareData = null,
     otadataData = null,
     preserveNvs = false,
+    keepNvsIfLayoutMatches = false,
     flashSize = 'keep',
     flashMode = 'keep',
     flashFreq = 'keep',
@@ -1084,18 +1085,33 @@ export class CrossPointFlasher {
     await this.connect();
     step(0, 'done');
 
+    const partitionBinary = partitionTableData || buildPartitionTableBinary(table);
+    // keepNvsIfLayoutMatches: a reinstall over a device that already has this
+    // exact partition table keeps NVS, as an OTA update would. NVS holds the
+    // firmware's per-device secret, and blanking it orphans every book key
+    // wrapped to the device. A first install over another layout still blanks
+    // it. Compared by MD5, not read back (see the verify step below).
+    let keepNvs = preserveNvs;
+    if (!keepNvs && keepNvsIfLayoutMatches) {
+      try {
+        const current = await this.espLoader.flashMd5sum(0x8000, partitionBinary.length);
+        keepNvs = current === this.espLoader.toHex(md5(partitionBinary));
+      } catch {
+        keepNvs = false;
+      }
+    }
+
     step(1, 'running');
     const fileArray = [];
     if (bootloaderData) {
       fileArray.push({ data: bootloaderData, address: bootloaderOffset });
     }
-    const partitionBinary = partitionTableData || buildPartitionTableBinary(table);
     fileArray.push({ data: partitionBinary, address: 0x8000 });
     // Repair flows normally blank NVS and otadata because erased flash is the
     // state firmware knows how to initialize from. A packaged install can
     // preserve NVS to reproduce an upstream four-part image exactly. An
     // explicit otadataData image (boot_app0.bin) overrides blank otadata.
-    if (!preserveNvs) {
+    if (!keepNvs) {
       fileArray.push({ data: new Uint8Array(nvs.size).fill(0xFF), address: nvs.offset });
     }
     if (otadataData) {
@@ -1131,7 +1147,7 @@ export class CrossPointFlasher {
     await this.disconnect(skipReset);
     step(3, 'done');
 
-    return { partitions: readBack };
+    return { partitions: readBack, nvsPreserved: keepNvs };
   }
 }
 
