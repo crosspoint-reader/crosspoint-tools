@@ -17,6 +17,7 @@ const SECTIONS = [
   ['Metalio', 'metalio-devices'],
   ['BOOX', 'boox-devices'],
   ['DIY', 'diy-devices'],
+  ['MindReset', 'mindreset-read-pico'],
 ]
 
 export default function DeviceComparisonPage() {

@@ -8,13 +8,13 @@ If you’re buying one for CrossPoint, check that it’s the unlocked global ver
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x4_1.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4, front view">
-      <img src="/device-comparison/x4_1.webp" alt="Xteink X4, front view" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4_og_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4, front view">
+      <img src="/device-comparison/x4_og_front.webp" alt="Xteink X4, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x4_2.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4, side angle">
-      <img src="/device-comparison/x4_2.webp" alt="Xteink X4, side angle" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4_og_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4, left-side view">
+      <img src="/device-comparison/x4_og_left.webp" alt="Xteink X4, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -31,13 +31,13 @@ Unfortunately, Xteink has discontinued the X4, so it is no longer available from
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x3_1.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X3, front view">
-      <img src="/device-comparison/x3_1.webp" alt="Xteink X3, front view" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x3_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X3, front view">
+      <img src="/device-comparison/x3_front.webp" alt="Xteink X3, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x3_2.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X3, side angle">
-      <img src="/device-comparison/x3_2.webp" alt="Xteink X3, side angle" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x3_right.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X3, right-side view">
+      <img src="/device-comparison/x3_right.webp" alt="Xteink X3, right-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -54,13 +54,13 @@ Personally, I prefer the X4’s rocker. I can go forward and back with the same 
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x4pro_1.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Pro, front view">
-      <img src="/device-comparison/x4pro_1.webp" alt="Xteink X4 Pro, front view" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4pro_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Pro, front view">
+      <img src="/device-comparison/x4pro_front.webp" alt="Xteink X4 Pro, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x4pro_2.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Pro, side angle">
-      <img src="/device-comparison/x4pro_2.webp" alt="Xteink X4 Pro, side angle" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4pro_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Pro, left-side view">
+      <img src="/device-comparison/x4pro_left.webp" alt="Xteink X4 Pro, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -75,13 +75,13 @@ Put it next to the Classic in daylight and you can see the trade-off. The Classi
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x4c_1.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Classic, front view">
-      <img src="/device-comparison/x4c_1.webp" alt="Xteink X4 Classic, front view" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4classic_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Classic, front view">
+      <img src="/device-comparison/x4classic_front.webp" alt="Xteink X4 Classic, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x4c_2.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Classic, side angle">
-      <img src="/device-comparison/x4c_2.webp" alt="Xteink X4 Classic, side angle" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4classic_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Classic, left-side view">
+      <img src="/device-comparison/x4classic_left.webp" alt="Xteink X4 Classic, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -100,13 +100,13 @@ If you liked the original X4 and rarely wished it had a light, X4 Classic is an 
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/sticky_1.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Seeed reTerminal Sticky, front view">
-      <img src="/device-comparison/sticky_1.webp" alt="Seeed reTerminal Sticky, front view" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/sticky_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Seeed reTerminal Sticky, front view">
+      <img src="/device-comparison/sticky_front.webp" alt="Seeed reTerminal Sticky, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/sticky_2.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Seeed reTerminal Sticky, side angle">
-      <img src="/device-comparison/sticky_2.webp" alt="Seeed reTerminal Sticky, side angle" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/sticky_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Seeed reTerminal Sticky, left-side view">
+      <img src="/device-comparison/sticky_left.webp" alt="Seeed reTerminal Sticky, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -141,13 +141,13 @@ The same.
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/papermono_1.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of M5PaperMono, front view">
-      <img src="/device-comparison/papermono_1.webp" alt="M5PaperMono, front view" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/m5papermono_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of M5PaperMono, front view">
+      <img src="/device-comparison/m5papermono_front.webp" alt="M5PaperMono, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/papermono_2.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of M5PaperMono, side angle">
-      <img src="/device-comparison/papermono_2.webp" alt="M5PaperMono, side angle" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/m5papermono_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of M5PaperMono, left-side view">
+      <img src="/device-comparison/m5papermono_left.webp" alt="M5PaperMono, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -172,13 +172,13 @@ Terrible screen. Just Don’t.
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/eego_a4_1.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of EEGO A4, front view">
-      <img src="/device-comparison/eego_a4_1.webp" alt="EEGO A4, front view" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/eego_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of EEGO A4, front view">
+      <img src="/device-comparison/eego_front.webp" alt="EEGO A4, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/eego_a4_2.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of EEGO A4, side angle">
-      <img src="/device-comparison/eego_a4_2.webp" alt="EEGO A4, side angle" width="1000" height="1250" loading="lazy" decoding="async">
+    <a href="/device-comparison/eego_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of EEGO A4, left-side view">
+      <img src="/device-comparison/eego_left.webp" alt="EEGO A4, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -197,19 +197,80 @@ If you miss the original X4’s rocker and USB-C, the smaller Metalio has both. 
 
 ### Metalio E-Ink 4 Plus
 
+<div class="comparison-gallery">
+  <figure>
+    <a href="/device-comparison/metalioplus_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Metalio E-Ink 4 Plus, front view">
+      <img src="/device-comparison/metalioplus_front.webp" alt="Metalio E-Ink 4 Plus, front view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+  <figure>
+    <a href="/device-comparison/metalioplus_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Metalio E-Ink 4 Plus, left-side view">
+      <img src="/device-comparison/metalioplus_left.webp" alt="Metalio E-Ink 4 Plus, left-side view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+
 The strongest chip in the category. The 4.7-inch screen is sharp with 300 PPI resolution. It keeps the rocker and adds a light you can set warm or cool. It’s still pocketable, but in the way an old iPhone was. If the whole point for you is to carry as little as possible, the size difference matters.
 
 ## BOOX devices
 
 ### BOOX Picco
 
+<div class="comparison-gallery">
+  <figure>
+    <a href="/device-comparison/booxpicco_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of BOOX Picco, front view">
+      <img src="/device-comparison/booxpicco_front.webp" alt="BOOX Picco, front view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+  <figure>
+    <a href="/device-comparison/booxpicco_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of BOOX Picco, left-side view">
+      <img src="/device-comparison/booxpicco_left.webp" alt="BOOX Picco, left-side view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+
 The Picco weighs the same as the X3, which is impressive for something with a touchscreen and a warm frontlight. Both page buttons are on the same edge, and there’s a little switch for the light. If you like the idea of the X4 Pro but want something smaller that charges with the same USB-C cable as your phone, this is a good fit.
 
 It has less than half the battery capacity of the A4, and you’ll need the magnetic case if you want to stick it to the back of your phone. One CrossPoint detail worth knowing is that Updates must be installed over USB — there’s no OTA support.
 
+
+## MindReset Read Pico
+
+<div class="comparison-gallery">
+  <figure>
+    <a href="/device-comparison/mindreset_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of MindReset Read Pico, front view">
+      <img src="/device-comparison/mindreset_front.webp" alt="MindReset Read Pico, front view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+  <figure>
+    <a href="/device-comparison/mindreset_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of MindReset Read Pico, left-side view">
+      <img src="/device-comparison/mindreset_left.webp" alt="MindReset Read Pico, left-side view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
+
+Another dev board, like the Sticky. This one comes with a larger 4.7-inch screen and a much higher pixel density of 300 PPI, but no frontlight or side buttons.
+
+Like the Metalio E-Ink 4 Plus, it’s heavier and bulkier than the other mini-readers.
+
+It’s currently out of stock and aimed exclusively at the Chinese market.
+
 ## DIY devices
 
 ### OnePage
+
+<div class="comparison-gallery">
+  <figure>
+    <a href="/device-comparison/onepage_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of OnePage, front view">
+      <img src="/device-comparison/onepage_front.webp" alt="OnePage, front view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+  <figure>
+    <a href="/device-comparison/onepage_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of OnePage, left-side view">
+      <img src="/device-comparison/onepage_left.webp" alt="OnePage, left-side view" width="900" height="1200" loading="lazy" decoding="async">
+    </a>
+  </figure>
+</div>
 
 OnePage is for people who’d enjoy making their own X4-sized reader. The project gives you the board and case files, and there’s a CrossPoint build for it. You get a 4.26-inch screen and seven buttons, with no touchscreen or light.
 
