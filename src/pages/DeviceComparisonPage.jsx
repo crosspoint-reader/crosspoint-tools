@@ -15,6 +15,8 @@ const SECTIONS = [
   ['LilyGo', 'lilygo-devices'],
   ['EEGORead', 'eegoread-devices'],
   ['Metalio', 'metalio-devices'],
+  ['BOOX', 'boox-devices'],
+  ['DIY', 'diy-devices'],
 ]
 
 export default function DeviceComparisonPage() {
