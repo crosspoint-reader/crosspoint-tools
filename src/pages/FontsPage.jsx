@@ -55,6 +55,7 @@ export default function FontsPage() {
   const [customIntervals, setCustomIntervals] = useState('')
   const [sizes, setSizes] = useState(['12', '14', '16', '18'])
   const [uiSizes, setUiSizes] = useState(DEFAULT_UI_SIZES)
+  const [forceAutohint, setForceAutohint] = useState(false)
 
   // CJK coverage selected (preset or custom range): the build must also ship
   // the small UI-fallback sizes so book titles/menus can render CJK on device.
@@ -378,6 +379,7 @@ export default function FontsPage() {
         intervals,
         styles,
         fallbacks,
+        forceAutohint,
       })
     } catch (err) {
       log('Error: ' + err.message, 'error')
@@ -889,6 +891,26 @@ export default function FontsPage() {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Hinting */}
+            <div className="mt-6">
+              <label className="flex items-center gap-2 text-sm text-stone-700">
+                <input
+                  type="checkbox"
+                  id="forceAutohint"
+                  checked={forceAutohint}
+                  onChange={(e) => setForceAutohint(e.target.checked)}
+                  className="rounded border-stone-300 accent-brand-600"
+                />{' '}
+                Force auto-hinting
+              </label>
+              <p className="mt-1.5 max-w-[42rem] text-xs text-stone-400">
+                Uses FreeType&rsquo;s auto-hinter instead of the font&rsquo;s own hinting. Try it if
+                stems look uneven, alternating between 1 and 2 pixels wide, on the reader. It
+                matters most at small sizes, so it can help a font you plan to use as the UI font
+                (menus and book titles, drawn at 8, 10, and 12 pt).
+              </p>
             </div>
 
             {/* Build button */}
