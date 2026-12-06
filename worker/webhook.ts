@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Env, GitHubPushEvent } from './types';
 
 export async function verifyGitHubSignature(
@@ -20,7 +21,11 @@ export async function verifyGitHubSignature(
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 
-  const valid = signature === expected;
+  // Hash both sides so the compare is constant-time and a length mismatch cannot throw.
+  const valid = timingSafeEqual(
+    createHash('sha256').update(signature).digest(),
+    createHash('sha256').update(expected).digest()
+  );
   return { valid, body };
 }
 
