@@ -74,6 +74,16 @@ const SLIDES = [
     ],
   },
   {
+    id: 'sync',
+    label: 'CrossPoint Sync',
+    sources: [
+      ['CrossPoint Sync', 'https://sync.crosspointreader.com/'],
+      ['CrossPoint Sync source code', 'https://github.com/crosspoint-reader/crosspoint-sync'],
+      ['Sync setup guide', 'https://crosspointreader.com/guides/sync-reading-progress'],
+      ['CrossPoint Sync privacy details', 'https://crosspointreader.com/privacy'],
+    ],
+  },
+  {
     id: 'impact',
     label: 'Why it matters',
     sources: [
@@ -309,6 +319,46 @@ function Language() {
   )
 }
 
+function Sync() {
+  return (
+    <section className="wrapped-slide wrapped-sync" aria-labelledby="wrapped-sync-title">
+      <div className="wrapped-sync-copy">
+        <h2 id="wrapped-sync-title">Then your place<br />followed you.</h2>
+        <p>CrossPoint Sync is a free, open-source home for reading progress, highlights, bookmarks, and stats across your reader, phone, and the web.</p>
+        <dl className="wrapped-sync-facts">
+          <div><dt>10</dt><dd>connected services</dd></div>
+          <div><dt>0</dt><dd>book files stored</dd></div>
+        </dl>
+        <ExternalLink href="https://sync.crosspointreader.com/">
+          <span>Explore CrossPoint Sync</span><ArrowUpRightIcon />
+        </ExternalLink>
+      </div>
+      <div className="wrapped-sync-proof">
+        <img
+          className="wrapped-sync-library"
+          src="/sync/library.webp"
+          alt="CrossPoint Sync web library showing current books and reading progress"
+          width="1600"
+          height="1000"
+        />
+        <img
+          className="wrapped-sync-clippings"
+          src="/sync/clippings.webp"
+          alt="CrossPoint Sync app showing saved highlights"
+          width="780"
+          height="1688"
+        />
+        <ul className="wrapped-sync-services" aria-label="Some services that connect to CrossPoint Sync">
+          <li><img src="/sync/icons/hardcover.png" alt="Hardcover" width="56" height="56" /></li>
+          <li><img src="/sync/icons/readwise.png" alt="Readwise" width="56" height="56" /></li>
+          <li><img src="/sync/icons/bookfusion.png" alt="BookFusion" width="56" height="56" /></li>
+          <li><img src="/sync/icons/audiobookshelf.png" alt="Audiobookshelf" width="56" height="56" /></li>
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 function Impact() {
   return (
     <section className="wrapped-slide wrapped-impact" aria-labelledby="wrapped-impact-title">
@@ -438,6 +488,7 @@ export default function WrappedPage() {
     <Momentum key="momentum" />,
     <Hardware key="hardware" />,
     <Language key="language" />,
+    <Sync key="sync" />,
     <Impact key="impact" />,
     <Finale key="finale" onReplay={replay} shareState={shareState} onShare={share} />,
   ]

@@ -42,7 +42,23 @@
     "onePointFive": "https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/v1.5.0",
     "onePointSix": "https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/1.6.0",
     "twoPointZero": "https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0",
+    "crosspointSync": "https://github.com/crosspoint-reader/crosspoint-sync/releases/tag/v0.4.0",
     "octoverse": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/"
+  },
+  "crosspointSync": {
+    "service": "https://sync.crosspointreader.com/",
+    "repository": "https://github.com/crosspoint-reader/crosspoint-sync",
+    "setupGuide": "https://crosspointreader.com/guides/sync-reading-progress",
+    "privacy": "https://crosspointreader.com/privacy",
+    "connectedServicesOnLandingPage": 10,
+    "bookFilesStored": 0,
+    "features": [
+      "Reading progress",
+      "Highlights",
+      "Bookmarks",
+      "Reading stats"
+    ],
+    "note": "The landing page presents CrossPoint Sync as free, open source, and self-hostable. It stores book metadata rather than book files."
   },
   "languageMilestones": [
     {
