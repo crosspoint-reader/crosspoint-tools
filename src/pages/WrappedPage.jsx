@@ -445,11 +445,16 @@ export default function WrappedPage() {
   return (
     <main
       className={`wrapped-story wrapped-story-${SLIDES[index].id}`}
-      onTouchStart={(event) => { touchStart.current = event.changedTouches[0].clientX }}
+      onTouchStart={(event) => {
+        const touch = event.changedTouches[0]
+        touchStart.current = { x: touch.clientX, y: touch.clientY }
+      }}
       onTouchEnd={(event) => {
         if (touchStart.current === null) return
-        const distance = event.changedTouches[0].clientX - touchStart.current
-        if (Math.abs(distance) > 60) go(distance < 0 ? 1 : -1)
+        const touch = event.changedTouches[0]
+        const dx = touch.clientX - touchStart.current.x
+        const dy = touch.clientY - touchStart.current.y
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) go(dx < 0 ? 1 : -1)
         touchStart.current = null
       }}
     >
