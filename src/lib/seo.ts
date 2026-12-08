@@ -114,6 +114,11 @@ const PAGES: Record<string, PageMeta> = {
     title: 'Brand Kit',
     description: 'Download the CrossPoint Reader logo, icon, and mark as SVG and PNG, plus brand colors and type.',
   },
+  '/wrapped': {
+    title: 'CrossPoint: Year One',
+    description: 'CrossPoint Reader’s first year: commits, contributors, milestones, and the people who read with it.',
+    noindex: true,
+  },
   '/privacy': {
     title: 'Privacy Policy',
     description: 'What CrossPoint Reader and CrossPoint Sync collect, why, who we share it with, and how to delete it.',
