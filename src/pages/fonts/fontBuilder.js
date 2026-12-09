@@ -114,6 +114,18 @@ export const INTERVAL_PRESETS = [
   { value: 'cherokee', label: 'Cherokee' },
   { value: 'tifinagh', label: 'Tifinagh' },
   { value: 'thai', label: 'Thai' },
+  // Indic scripts: fonts with OpenType layout also get a shaping section so
+  // conjuncts and reph render on device (src/lib/cpfont/shaping.js).
+  { value: 'devanagari', label: 'Devanagari', note: '(Hindi, Marathi)' },
+  { value: 'bengali', label: 'Bengali', note: '(Bangla, Assamese)' },
+  { value: 'gurmukhi', label: 'Gurmukhi', note: '(Punjabi)' },
+  { value: 'gujarati', label: 'Gujarati' },
+  { value: 'oriya', label: 'Odia' },
+  { value: 'tamil', label: 'Tamil' },
+  { value: 'telugu', label: 'Telugu' },
+  { value: 'kannada', label: 'Kannada' },
+  { value: 'malayalam', label: 'Malayalam' },
+  { value: 'sinhala', label: 'Sinhala' },
   { value: 'hangul', label: 'Hangul', note: '(Korean)' },
   { value: 'cjk-sc', label: 'Chinese', note: '(Simplified)' },
   { value: 'cjk-tc', label: 'Chinese', note: '(Traditional)' },

@@ -7,6 +7,7 @@
 import { buildCpfonts } from './build.js'
 import { fetchDefaultFallbacks, defaultFallbackNames } from './fallbacks.js'
 import { FontBuildError, resolveIntervals } from './intervals.js'
+import { pyodideShaper } from './pyodide-shaper.js'
 
 const toBytes = (value) => (value instanceof Uint8Array ? value : new Uint8Array(value))
 
@@ -51,6 +52,7 @@ self.onmessage = async (event) => {
       defaultFallbacks,
       forceAutohint: Boolean(request.forceAutohint),
       darkenAa: Boolean(request.darkenAa),
+      shaper: pyodideShaper,
       log: (line) => {
         log(line)
         // Each "Generating <name>" line starts the next size.

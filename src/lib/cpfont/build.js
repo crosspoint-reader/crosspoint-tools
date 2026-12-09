@@ -11,6 +11,9 @@ import {
 } from './freetype.js'
 import { deriveKernClasses, extractKerning, extractLigatures, openFont } from './opentype.js'
 import { CPFONT_VERSION, FontBuildError } from './intervals.js'
+import {
+  FLASH_SLOT_BYTES, GLYPH_TOKEN_BASE, SCRIPTS, packShapingSection, scriptsInIntervals,
+} from './shaping.js'
 
 const STYLE_NAMES = { 0: 'regular', 1: 'bold', 2: 'italic', 3: 'bolditalic' }
 
@@ -90,7 +93,9 @@ function resolveStyleCoverage(primary, fallbacks, intervals) {
 
 // Rasterizes all glyphs for one font style.
 function rasterizeFontStyle(primary, size, intervals, options) {
-  const { styleId = 0, forceAutohint = false, fallbacks = [], darkenAa = false, log } = options
+  const {
+    styleId = 0, forceAutohint = false, fallbacks = [], darkenAa = false, shaping = null, log,
+  } = options
   const styleLabel = STYLE_NAMES[styleId] ?? String(styleId)
 
   const sources = [primary, ...fallbacks]
@@ -115,45 +120,57 @@ function rasterizeFontStyle(primary, size, intervals, options) {
   let totalBitmapSize = 0
   const allGlyphs = []
 
-  for (const [intervalStart, intervalEnd] of validatedIntervals) {
-    for (let codePoint = intervalStart; codePoint <= intervalEnd; codePoint++) {
-      const source = sources[coverage.codepointSources.get(codePoint) ?? 0]
-      const rendered = source.face.renderGlyph(codePoint, loadFlags, darkenAa)
-      if (rendered === null) {
-        allGlyphs.push({
-          width: 0, height: 0, advanceX: 0, left: 0, top: 0,
-          dataLength: 0, dataOffset: totalBitmapSize, codePoint, bitmap: null,
-        })
-        continue
-      }
-
-      // The on-device EpdGlyph struct stores width/height as uint8, advance as
-      // uint16 and data_length as uint16. Decorative or malformed fonts can
-      // render past those limits; ship them blank instead of failing the build.
+  // The on-device EpdGlyph struct stores width/height as uint8, advance as
+  // uint16 and data_length as uint16. Decorative or malformed fonts can render
+  // past those limits; ship them blank instead of failing the build.
+  const addGlyph = (rendered, codePoint, label) => {
+    const glyph = {
+      width: 0, height: 0, advanceX: 0, left: 0, top: 0,
+      dataLength: 0, dataOffset: totalBitmapSize, codePoint, bitmap: null,
+    }
+    if (rendered !== null) {
       const { width, rows, advanceX, bitmap } = rendered
       if (width > 0xff || rows > 0xff || bitmap.length > 0xffff
           || advanceX < 0 || advanceX > 0xffff) {
-        log(`  [${styleLabel}] WARNING: glyph U+${codePoint.toString(16).toUpperCase().padStart(4, '0')} ` +
+        log(`  [${styleLabel}] WARNING: glyph ${label} ` +
             `(${width}x${rows}, ${bitmap.length} bytes) exceeds cpfont format limits; emitting blank glyph`)
-        allGlyphs.push({
-          width: 0, height: 0, advanceX: Math.max(0, Math.min(advanceX, 0xffff)),
-          left: 0, top: 0, dataLength: 0, dataOffset: totalBitmapSize, codePoint, bitmap: null,
+        glyph.advanceX = Math.max(0, Math.min(advanceX, 0xffff))
+      } else {
+        Object.assign(glyph, {
+          width, height: rows, advanceX, left: rendered.left, top: rendered.top,
+          dataLength: bitmap.length, bitmap,
         })
-        continue
+        totalBitmapSize += bitmap.length
       }
+    }
+    allGlyphs.push(glyph)
+  }
 
-      allGlyphs.push({
-        width,
-        height: rows,
-        advanceX,
-        left: rendered.left,
-        top: rendered.top,
-        dataLength: bitmap.length,
-        dataOffset: totalBitmapSize,
-        codePoint,
-        bitmap,
-      })
-      totalBitmapSize += bitmap.length
+  for (const [intervalStart, intervalEnd] of validatedIntervals) {
+    for (let codePoint = intervalStart; codePoint <= intervalEnd; codePoint++) {
+      const source = sources[coverage.codepointSources.get(codePoint) ?? 0]
+      addGlyph(source.face.renderGlyph(codePoint, loadFlags, darkenAa), codePoint,
+        `U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}`)
+    }
+  }
+
+  // Complex-script shaping: every glyph the shaper can emit, stored at
+  // GLYPH_TOKEN_BASE + glyph ID, plus the layout tables in a trailing section.
+  // Only the primary font is shaped; fallback glyphs render unshaped.
+  let shapingSection = null
+  if (shaping) {
+    shaping.render.face.setSize(size)
+    for (let gid = 0; gid < shaping.glyphCount; gid++) {
+      const codePoint = GLYPH_TOKEN_BASE + gid
+      addGlyph(shaping.render.face.renderGlyphIndex(gid, loadFlags, darkenAa), codePoint, `glyph ${gid}`)
+    }
+    validatedIntervals.push([GLYPH_TOKEN_BASE, GLYPH_TOKEN_BASE + shaping.glyphCount - 1])
+    shapingSection = packShapingSection(size, shaping.layoutBytes)
+    log(`  [${styleLabel}] Shaping ${shaping.scripts.join(', ')}: ${shaping.glyphCount} glyphs, ` +
+        `${shaping.layoutBytes.byteLength} bytes of layout tables`)
+    if (shaping.layoutBytes.byteLength > FLASH_SLOT_BYTES) {
+      log(`  [${styleLabel}] Warning: layout tables exceed ${FLASH_SLOT_BYTES} bytes; ` +
+          'boards without PSRAM (X3/X4) keep them in RAM and may not shape')
     }
   }
 
@@ -221,6 +238,7 @@ function rasterizeFontStyle(primary, size, intervals, options) {
     descender,
     ...kernClasses,
     ligaturePairs,
+    shapingSection,
   }
 }
 
@@ -295,7 +313,9 @@ function sectionsTotalSize(sections) {
 
 // Generates one multi-style v4 .cpfont for a single point size.
 function generateCpfontMultistyle(styleFonts, size, intervals, options) {
-  const { forceAutohint = false, fallbackStyleFonts = null, darkenAa = false, log } = options
+  const {
+    forceAutohint = false, fallbackStyleFonts = null, darkenAa = false, shapingByStyle = new Map(), log,
+  } = options
   const flags = 1 // always 2-bit greyscale
   const styleIds = [...styleFonts.keys()].sort((a, b) => a - b)
   const styleCount = styleIds.length
@@ -309,7 +329,7 @@ function generateCpfontMultistyle(styleFonts, size, intervals, options) {
     }
     log(`  Rasterizing style ${styleId}...`)
     rasterData.set(styleId, rasterizeFontStyle(styleFonts.get(styleId), size, intervals, {
-      styleId, forceAutohint, fallbacks, darkenAa, log,
+      styleId, forceAutohint, fallbacks, darkenAa, shaping: shapingByStyle.get(styleId) ?? null, log,
     }))
   }
 
@@ -326,6 +346,15 @@ function generateCpfontMultistyle(styleFonts, size, intervals, options) {
     currentOffset += sectionsTotalSize(packedSections.get(styleId))
   }
 
+  // Shaping sections follow every style's data; readers that predate them
+  // never look past the bitmaps, and see zero in the TOC field.
+  const shapingOffsets = new Map()
+  for (const styleId of styleIds) {
+    const section = rasterData.get(styleId).shapingSection
+    shapingOffsets.set(styleId, section ? currentOffset : 0)
+    if (section) currentOffset += section.byteLength
+  }
+
   // V4 header: magic(8) + version(2) + flags(2) + styleCount(1) + reserved(19)
   const header = new DataView(new ArrayBuffer(HEADER_SIZE))
   MAGIC.forEach((byte, index) => header.setUint8(index, byte))
@@ -335,7 +364,7 @@ function generateCpfontMultistyle(styleFonts, size, intervals, options) {
 
   // Style TOC entry: styleId(1) + pad(3) + intervalCount(4) + glyphCount(4) +
   //   advanceY(1) + ascender(2) + descender(2) + kernL(2) + kernR(2) +
-  //   kernLCls(1) + kernRCls(1) + ligCount(1) + dataOffset(4) + reserved(4)
+  //   kernLCls(1) + kernRCls(1) + ligCount(1) + dataOffset(4) + shapingOffset(4)
   const toc = new DataView(new ArrayBuffer(styleCount * STYLE_TOC_ENTRY_SIZE))
   styleIds.forEach((styleId, index) => {
     const sd = rasterData.get(styleId)
@@ -357,6 +386,7 @@ function generateCpfontMultistyle(styleFonts, size, intervals, options) {
     toc.setUint8(base + 22, sd.kernRightClassCount)
     toc.setUint8(base + 23, sd.ligaturePairs.length)
     toc.setUint32(base + 24, styleOffsets.get(styleId), true)
+    toc.setUint32(base + 28, shapingOffsets.get(styleId), true)
   })
 
   const totalSize = currentOffset
@@ -369,6 +399,12 @@ function generateCpfontMultistyle(styleFonts, size, intervals, options) {
       output.set(section, writeOffset)
       writeOffset += section.byteLength
     }
+  }
+  for (const styleId of styleIds) {
+    const section = rasterData.get(styleId).shapingSection
+    if (!section) continue
+    output.set(section, writeOffset)
+    writeOffset += section.byteLength
   }
 
   log(`  Output: v4, ${styleCount} styles`)
@@ -396,13 +432,16 @@ function generateCpfontMultistyle(styleFonts, size, intervals, options) {
  * @param {Array<{name: string, bytes: Uint8Array}>} [request.defaultFallbacks]
  * @param {boolean} [request.forceAutohint]
  * @param {boolean} [request.darkenAa]
+ * @param {(fontBytes: Uint8Array, scripts: string[], log: Function) =>
+ *   Promise<{renderBytes: Uint8Array, layoutBytes: Uint8Array, glyphCount: number}>} [request.shaper]
+ *   builds Indic shaping data (shaping_blob.build); without it, Indic text ships unshaped
  * @param {(line: string) => void} [request.log]
  * @returns {Promise<Array<{name: string, data: Uint8Array}>>}
  */
 export async function buildCpfonts(request) {
   const {
     family, sizes, intervals, styles, fallbacks = [], defaultFallbacks = [],
-    forceAutohint = false, darkenAa = false, log = () => {},
+    forceAutohint = false, darkenAa = false, shaper = null, log = () => {},
   } = request
 
   if (!styles || !styles.regular) throw new FontBuildError('A regular style is required')
@@ -448,6 +487,34 @@ export async function buildCpfonts(request) {
       if (styleFallbacks.length) fallbackStyleFonts.set(styleId, styleFallbacks)
     }
 
+    // Shaping data depends only on the font and scripts, so build it once per
+    // style and reuse it for every size.
+    const shapingByStyle = new Map()
+    const requested = scriptsInIntervals(intervals)
+    for (const [styleId, source] of styleMap) {
+      if (!requested.length) break
+      const hasGsub = Boolean(source.font.directory?.tables?.GSUB)
+      const scripts = requested.filter((name) => hasGsub && source.charmap.has(SCRIPTS[name].probe))
+      const label = STYLE_NAMES[styleId]
+      if (scripts.length < requested.length) {
+        const unsupported = requested.filter((name) => !scripts.includes(name)).join(', ')
+        log(`  [${label}] Shaping: font has no GSUB for ${unsupported}, skipped`)
+      }
+      if (!scripts.length) continue
+      if (!shaper) {
+        log(`  [${label}] Shaping: no shaper available, ${scripts.join(', ')} conjuncts will be missing`)
+        continue
+      }
+      log(`  [${label}] Building shaping data for ${scripts.join(', ')}...`)
+      const built = await shaper(source.bytes, scripts, log)
+      shapingByStyle.set(styleId, {
+        scripts,
+        render: open(built.renderBytes, `${source.label} (shaping)`),
+        layoutBytes: built.layoutBytes,
+        glyphCount: built.glyphCount,
+      })
+    }
+
     const results = []
     for (const size of sizes) {
       const name = `${family}_${size}.cpfont`
@@ -455,7 +522,7 @@ export async function buildCpfonts(request) {
       results.push({
         name,
         data: generateCpfontMultistyle(styleMap, size, intervals, {
-          forceAutohint, fallbackStyleFonts, darkenAa, log,
+          forceAutohint, fallbackStyleFonts, darkenAa, shapingByStyle, log,
         }),
       })
     }

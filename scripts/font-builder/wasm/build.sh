@@ -17,7 +17,10 @@
 #     HarfBuzz, then HarfBuzz against it, then FreeType again with HarfBuzz.
 #
 # Requires emsdk (emcc, emcmake) and cmake on PATH.
+# CMake 4 refuses FreeType 2.13's old cmake_minimum_required; the policy
+# floor below lets it configure.
 set -euo pipefail
+export CMAKE_POLICY_VERSION_MINIMUM="${CMAKE_POLICY_VERSION_MINIMUM:-3.5}"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
@@ -116,7 +119,8 @@ emcc "$HERE/cpfont_ft.c" "$WORK/ft/libfreetype.a" "$PREFIX/lib/libharfbuzz.a" \
   -sENVIRONMENT=web,worker \
   -sALLOW_MEMORY_GROWTH=1 \
   -sFILESYSTEM=0 \
-  -sEXPORTED_FUNCTIONS='["_cp_init","_cp_face_new","_cp_face_free","_cp_face_set_size","_cp_coverage_range","_cp_render_glyph","_cp_face_metrics","_cp_char_indices","_cp_charmap_dump","_malloc","_free"]' \
+  -sINCOMING_MODULE_JS_API=wasmBinary,locateFile \
+  -sEXPORTED_FUNCTIONS='["_cp_init","_cp_face_new","_cp_face_free","_cp_face_set_size","_cp_coverage_range","_cp_render_glyph","_cp_render_glyph_index","_cp_face_metrics","_cp_char_indices","_cp_charmap_dump","_malloc","_free"]' \
   -sEXPORTED_RUNTIME_METHODS='["HEAPU8","HEAP32","HEAPU32"]' \
   -o "$OUT_DIR/freetype.mjs"
 

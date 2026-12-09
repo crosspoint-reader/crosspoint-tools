@@ -162,10 +162,20 @@ export class FtFace {
     const status = this.mod._cp_render_glyph(
       this.id, codepoint, loadFlags, darkenAa ? 1 : 0,
       this.infoPtr, this.bitmapPtr, BITMAP_SCRATCH_BYTES)
+    return this._rendered(status, `U+${codepoint.toString(16).toUpperCase()}`)
+  }
+
+  // Same, by glyph index (glyph 0 included); null past the face's glyph count.
+  renderGlyphIndex(glyphIndex, loadFlags, darkenAa) {
+    const status = this.mod._cp_render_glyph_index(
+      this.id, glyphIndex, loadFlags, darkenAa ? 1 : 0,
+      this.infoPtr, this.bitmapPtr, BITMAP_SCRATCH_BYTES)
+    return this._rendered(status, `glyph ${glyphIndex}`)
+  }
+
+  _rendered(status, what) {
     if (status === 1) return null
-    if (status !== 0) {
-      throw new Error(`'${this.label}' failed to render U+${codepoint.toString(16).toUpperCase()}`)
-    }
+    if (status !== 0) throw new Error(`'${this.label}' failed to render ${what}`)
 
     const info = this.mod.HEAP32.subarray(this.infoPtr >> 2, (this.infoPtr >> 2) + INFO_SLOTS)
     const dataLength = info[5]

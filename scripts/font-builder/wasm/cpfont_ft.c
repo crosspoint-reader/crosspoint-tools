@@ -86,6 +86,9 @@ int cp_coverage_range(int id, unsigned int start, unsigned int end, unsigned cha
 //                   [4] advance_x in 12.4 fixed-point, [5] packed byte length
 // Returns 0 on success, 1 when the face has no glyph for `codepoint`,
 // -1 on a bad face/args, -2 when out_cap is too small for the packed bitmap.
+static int render_index(FT_Face face, FT_UInt glyph_index, int load_flags, int darken_aa,
+                        int *out_info, unsigned char *out_bitmap, int out_cap);
+
 int cp_render_glyph(int id, unsigned int codepoint, int load_flags, int darken_aa,
                     int *out_info, unsigned char *out_bitmap, int out_cap) {
   FT_Face face = face_of(id);
@@ -93,6 +96,21 @@ int cp_render_glyph(int id, unsigned int codepoint, int load_flags, int darken_a
 
   FT_UInt glyph_index = FT_Get_Char_Index(face, codepoint);
   if (glyph_index == 0) return 1;
+  return render_index(face, glyph_index, load_flags, darken_aa, out_info, out_bitmap, out_cap);
+}
+
+// Same as cp_render_glyph, but by glyph index — glyph 0 (.notdef) included.
+// Complex-script shaping stores conjuncts and other unencoded glyphs by ID.
+int cp_render_glyph_index(int id, unsigned int glyph_index, int load_flags, int darken_aa,
+                          int *out_info, unsigned char *out_bitmap, int out_cap) {
+  FT_Face face = face_of(id);
+  if (!face || !out_info) return -1;
+  if (glyph_index >= (unsigned int)face->num_glyphs) return 1;
+  return render_index(face, glyph_index, load_flags, darken_aa, out_info, out_bitmap, out_cap);
+}
+
+static int render_index(FT_Face face, FT_UInt glyph_index, int load_flags, int darken_aa,
+                        int *out_info, unsigned char *out_bitmap, int out_cap) {
   if (FT_Load_Glyph(face, glyph_index, load_flags)) return -1;
 
   FT_Bitmap *bitmap = &face->glyph->bitmap;

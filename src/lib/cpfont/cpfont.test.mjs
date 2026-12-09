@@ -210,3 +210,21 @@ test('a failed allocation throws instead of writing to address 0', () => {
   assert.throws(() => face.charIndices([0x41, 0x42]), /Out of memory/)
   assert.ok(!mod.calls.includes('char_indices'), 'must not call into wasm with a null pointer')
 })
+
+test('Indic presets request shaping and pack a CPSH section', async () => {
+  const { scriptsInIntervals, packShapingSection } = await import('./shaping.js')
+  assert.deepEqual(scriptsInIntervals(resolveIntervals('bengali,tamil')), ['bengali', 'tamil'])
+  assert.deepEqual(scriptsInIntervals(resolveIntervals('reading')), [])
+  // ZWJ/ZWNJ and the dotted circle come with every Indic preset.
+  const merged = resolveIntervals('devanagari')
+  for (const cp of [0x0915, 0x200c, 0x200d, 0x25cc]) {
+    assert.ok(merged.some(([a, b]) => a <= cp && cp <= b), cp.toString(16))
+  }
+  const section = packShapingSection(14, new Uint8Array([1, 2, 3]))
+  const view = new DataView(section.buffer)
+  assert.equal(String.fromCharCode(...section.subarray(0, 4)), 'CPSH')
+  assert.equal(view.getUint16(4, true), 2)
+  assert.equal(view.getUint32(8, true), Math.floor((14 * 150 * 64 + 36) / 72))
+  assert.equal(view.getUint32(12, true), 3)
+  assert.equal(view.getUint32(16, true), 0x56cf37ab) // FNV-1a of 01 02 03, as shaping_blob.fnv1a32
+})

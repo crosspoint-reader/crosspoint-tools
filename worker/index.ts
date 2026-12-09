@@ -100,10 +100,13 @@ export default {
     // answer a typo'd filename with index.html and 200, which the builder would
     // then try to parse as a font; and these files never change under a given
     // name, so they can be cached hard.
-    if (url.pathname.startsWith('/font-fallbacks/')) {
+    // The self-hosted Pyodide runtime (public/pyodide/<version>/, used by
+    // src/lib/cpfont/pyodide-shaper.js) gets the same treatment: versioned
+    // paths, so they never change either.
+    if (url.pathname.startsWith('/font-fallbacks/') || url.pathname.startsWith('/pyodide/')) {
       const res = await env.ASSETS.fetch(request);
       if (!res.ok || res.headers.get('Content-Type')?.includes('text/html')) {
-        return json({ error: 'Unknown fallback font' }, 404);
+        return json({ error: 'Not found' }, 404);
       }
       const headers = new Headers(res.headers);
       headers.set('Cache-Control', 'public, max-age=31536000, immutable');

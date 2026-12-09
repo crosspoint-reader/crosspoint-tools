@@ -79,6 +79,27 @@ const pythonLog = execFileSync('python3', [path.join(HERE, 'fontconvert_sdcard.p
   { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 })
 writeFileSync(path.join(work, 'python.log'), pythonLog)
 
+// The browser runs shaping_blob.py under Pyodide; here the same module runs
+// under the local python3, so this compares everything around it.
+function pythonShaper(fontBytes, scripts) {
+  const fontPath = path.join(work, `shaping-${scripts.join('-')}-${fontBytes.byteLength}.ttf`)
+  writeFileSync(fontPath, fontBytes)
+  const script = [
+    'import sys, shaping_blob',
+    'r, l, n = shaping_blob.build(sys.argv[1], sys.argv[2].split(","))',
+    'open(sys.argv[3] + ".render", "wb").write(r)',
+    'open(sys.argv[3] + ".layout", "wb").write(l)',
+    'print(n)',
+  ].join('\n')
+  const glyphCount = Number(execFileSync('python3', ['-c', script, fontPath, scripts.join(','), fontPath],
+    { cwd: HERE, encoding: 'utf8' }).trim())
+  return {
+    renderBytes: new Uint8Array(readFileSync(`${fontPath}.render`)),
+    layoutBytes: new Uint8Array(readFileSync(`${fontPath}.layout`)),
+    glyphCount,
+  }
+}
+
 console.log('==> browser generator (wasm)')
 const read = (file) => new Uint8Array(readFileSync(file))
 const jsLog = []
@@ -92,6 +113,7 @@ const built = await buildCpfonts({
     name,
     bytes: read(path.join(FALLBACK_DIR, name)),
   })),
+  shaper: async (fontBytes, scripts) => pythonShaper(fontBytes, scripts),
   log: (line) => jsLog.push(line),
 })
 writeFileSync(path.join(work, 'js.log'), jsLog.join('\n'))
@@ -156,7 +178,12 @@ function parseCpfont(bytes) {
       })
     }
 
-    styles.push({ toc: bytes.subarray(base, base + TOC_ENTRY_SIZE), sections, bitmapsAt, glyphs })
+    const shapingAt = dv.getUint32(base + 28, true)
+    const shaping = shapingAt
+      ? bytes.subarray(shapingAt, shapingAt + 20 + dv.getUint32(shapingAt + 12, true))
+      : new Uint8Array(0)
+
+    styles.push({ toc: bytes.subarray(base, base + TOC_ENTRY_SIZE), sections, bitmapsAt, glyphs, shaping })
   }
   return { header: bytes.subarray(0, HEADER_SIZE), styles }
 }
@@ -185,6 +212,7 @@ function compare(name, expected, actual) {
     const a = py.styles[s]
     const b = js.styles[s]
     if (!sameBytes(a.toc, b.toc)) problems.push(`style ${s}: TOC entry differs`)
+    if (!sameBytes(a.shaping, b.shaping)) problems.push(`style ${s}: shaping section differs`)
     for (const [section, [from, to]] of Object.entries(a.sections)) {
       const other = b.sections[section]
       if (!other || !sameBytes(expected.subarray(from, to), actual.subarray(other[0], other[1]))) {
@@ -204,7 +232,9 @@ function compare(name, expected, actual) {
       if (glyphDiff > 0) {
         bitmapDiff += glyphDiff
         if (glyphsAffected.length < 8) {
-          glyphsAffected.push(`U+${ga.codePoint.toString(16).toUpperCase().padStart(4, '0')}(style ${s})`)
+          glyphsAffected.push(ga.codePoint >= 0xf0000
+            ? `gid${ga.codePoint - 0xf0000}(style ${s})`
+            : `U+${ga.codePoint.toString(16).toUpperCase().padStart(4, '0')}(style ${s})`)
         }
       }
     }

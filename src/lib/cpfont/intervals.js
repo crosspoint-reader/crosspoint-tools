@@ -2,6 +2,8 @@
 // scripts/font-builder/fontconvert_sdcard.py (resolve_intervals / parse_hex_range).
 // The Python script stays the reference implementation; keep both in step.
 
+import { SCRIPTS, SHARED_INTERVALS } from './shaping.js'
+
 export const CPFONT_VERSION = 4
 
 const BASE_INTERVALS = [[0x0000, 0x007f], [0x2000, 0x206f]]
@@ -42,8 +44,6 @@ export const INTERVAL_PRESETS = {
   cherokee: [[0x13a0, 0x13ff], [0xab70, 0xabbf]],
   tifinagh: [[0x2d30, 0x2d7f]],
   thai: [[0x0e00, 0x0e7f]],
-  // Bengali block plus the shared Devanagari danda/double-danda punctuation.
-  bengali: [[0x0964, 0x0965], [0x0980, 0x09ff]],
   // Symbol blocks commonly seen in scifi/popsci/literary fiction.
   symbols: [[0x2070, 0x209f], [0x20a0, 0x20cf], [0x2150, 0x218f],
     [0x2190, 0x21ff], [0x2200, 0x22ff], [0x2500, 0x257f],
@@ -60,6 +60,12 @@ export const INTERVAL_PRESETS = {
     [0x2900, 0x29ff], [0x2e00, 0x2e7f], [0x3000, 0x303f]]),
   // IPA characters
   'ipa-chars': [[0x0250, 0x02af], [0x02b0, 0x02ff]],
+}
+
+// Indic script presets: the script's block plus the dandas and joiners its text
+// uses. Fonts with GSUB also get a shaping section (see shaping.js).
+for (const [name, script] of Object.entries(SCRIPTS)) {
+  INTERVAL_PRESETS[name] = [[script.first, script.first + 0x7f], ...SHARED_INTERVALS]
 }
 
 // Every generated .cpfont gets this minimum first; user-selected presets and
