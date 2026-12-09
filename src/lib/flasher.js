@@ -533,6 +533,26 @@ export function pickBootAppPartition(partitions, otadataRaw = null) {
 
 // --- Main Flasher Class ---
 
+// [start, end) ranges of a merged image to write: everything except the NVS
+// partitions listed in the image's own partition table at 0x8000. Throws if
+// the file has no partition table there (i.e. it's an app-only image).
+export function mergedImageWriteRanges(data) {
+  if (data.length <= 0x8000 || data[0x8000] !== 0xAA || data[0x8001] !== 0x50) {
+    throw new Error('Not a full flash image: no partition table at 0x8000. Upload it without "Full Flash Image".');
+  }
+  const nvs = parsePartitionTable(data.slice(0x8000, 0x9000))
+    .filter((p) => p.type === 'data-nvs')
+    .sort((a, b) => a.offset - b.offset);
+  const ranges = [];
+  let start = 0;
+  for (const p of nvs) {
+    if (p.offset > start) ranges.push([start, Math.min(p.offset, data.length)]);
+    start = Math.max(start, p.offset + p.size);
+  }
+  if (start < data.length) ranges.push([start, data.length]);
+  return ranges.filter(([s, e]) => e > s);
+}
+
 export class CrossPointFlasher {
   // baudrate only matters for devices behind a real USB-UART bridge; native
   // USB (USB-Serial-JTAG / CDC) ignores it. esptool-js connects at 115200
@@ -983,6 +1003,36 @@ export class CrossPointFlasher {
     step(1, 'running');
     await this.espLoader.writeFlash({
       fileArray: [{ data, address: 0 }],
+      flashSize: 'keep', flashMode: 'keep', flashFreq: 'keep',
+      eraseAll: false, compress: true,
+      reportProgress: (_, written, total) => { if (onProgress) onProgress('Write flash', written, total); },
+    });
+    step(1, 'done');
+
+    step(2, 'running');
+    await this.disconnect();
+    step(2, 'done');
+  }
+
+  // --- Merged Image Write ---
+
+  // Writes an esptool merge_bin image (bootloader + PT + app) at 0x0 as-is,
+  // except over the NVS partition(s) its own partition table declares:
+  // merge_bin 0xFF-pads that gap, and writing it would wipe WiFi/settings
+  // and the per-device secret.
+  async flashMergedImage(data, { onStepChange, onProgress } = {}) {
+    const ranges = mergedImageWriteRanges(data);
+
+    const steps = ['Connect to device', 'Write full flash image', 'Reset device'];
+    const step = (idx, status) => { if (onStepChange) onStepChange(idx, steps[idx], status); };
+
+    step(0, 'running');
+    await this.connect();
+    step(0, 'done');
+
+    step(1, 'running');
+    await this.espLoader.writeFlash({
+      fileArray: ranges.map(([start, end]) => ({ data: data.slice(start, end), address: start })),
       flashSize: 'keep', flashMode: 'keep', flashFreq: 'keep',
       eraseAll: false, compress: true,
       reportProgress: (_, written, total) => { if (onProgress) onProgress('Write flash', written, total); },

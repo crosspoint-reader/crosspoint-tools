@@ -3764,6 +3764,8 @@ type StoredDeviceBuild = {
   firmwareSize?: number;
   firmwareSha256?: string;
   uploadedAt?: string;
+  // Merged bootloader + PT + app image, flashed at 0x0 instead of the app slot.
+  fullImage?: boolean;
 };
 
 function deviceBuildStatus(build: StoredDeviceBuild) {
@@ -3840,7 +3842,7 @@ async function handleDeviceBuildUpload(
   const notes = (typeof notesRaw === 'string' ? notesRaw.trim() : '') || '';
 
   const data = await (firmware as File).arrayBuffer();
-  const build = await upsertDeviceBuild(env, ctx, cfg, undefined, data, name, notes, notifyRequested(formData.get('notify')));
+  const build = await upsertDeviceBuild(env, ctx, cfg, undefined, data, name, notes, notifyRequested(formData.get('notify')), formData.get('fullImage') === 'true');
   return json({ build }, 201, headers);
 }
 
@@ -3854,7 +3856,8 @@ async function upsertDeviceBuild(
   data: ArrayBuffer,
   name: string,
   notes: string,
-  notify: boolean
+  notify: boolean,
+  fullImage = false
 ): Promise<StoredDeviceBuild> {
   const builds = await readDeviceBuildList(env, cfg);
   const sha256 = await sha256Hex(data);
@@ -3869,6 +3872,7 @@ async function upsertDeviceBuild(
     firmwareSize: data.byteLength,
     firmwareSha256: sha256,
     uploadedAt: new Date().toISOString(),
+    fullImage,
   });
   await env.FIRMWARE_BUCKET.put(deviceBuildR2Key(cfg, build.id), data, {
     customMetadata: { sha256 },
@@ -3892,6 +3896,7 @@ type DeviceBuildUpdateInput = {
   name?: unknown;
   notes?: unknown;
   notify?: unknown;
+  fullImage?: unknown;
   firmware?: File;
 };
 
@@ -3906,6 +3911,7 @@ async function parseDeviceBuildUpdateInput(request: Request): Promise<DeviceBuil
       ...(formData.has('name') ? { name: formData.get('name') } : {}),
       ...(formData.has('notes') ? { notes: formData.get('notes') } : {}),
       ...(formData.has('notify') ? { notify: formData.get('notify') } : {}),
+      ...(formData.has('fullImage') ? { fullImage: formData.get('fullImage') } : {}),
       ...(firmware instanceof File ? { firmware } : {}),
     };
   }
@@ -3967,6 +3973,7 @@ async function handleDeviceBuildUpdate(
     build.firmwareSize = data.byteLength;
     build.firmwareSha256 = sha256;
     build.uploadedAt = new Date().toISOString();
+    build.fullImage = body.fullImage === 'true';
     binaryReplaced = true;
   }
 

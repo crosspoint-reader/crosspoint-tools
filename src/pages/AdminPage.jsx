@@ -127,7 +127,7 @@ function DeviceVisibilityToggles({ hiddenDevices, onChange, devices = FIRMWARE_D
   )
 }
 
-function NotifyToggle({ checked, onChange }) {
+function NotifyToggle({ checked, onChange, label = 'Notify status page subscribers' }) {
   return (
     <label className="flex items-center gap-1.5 text-sm text-stone-700">
       <input
@@ -136,7 +136,7 @@ function NotifyToggle({ checked, onChange }) {
         onChange={(e) => onChange(e.target.checked)}
         className="size-4 rounded border-stone-300 text-brand-500 focus:ring-brand-500/20"
       />
-      Notify status page subscribers
+      {label}
     </label>
   )
 }
@@ -1794,10 +1794,13 @@ function ReleaseVisibilityCard({ secret, log }) {
 // --- Device beta builds (Sticky, M5Paper, LilyGo) ----------------------------
 // One admin-uploaded build per device; uploading replaces the previous build.
 
-function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, baseUrl, namePlaceholder }) {
+// fullImageOption: offer the "Full Flash Image" checkbox (merged bootloader +
+// partition table + app, flashed at 0x0) — only the full-install devices.
+function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, baseUrl, namePlaceholder, fullImageOption }) {
   const [name, setName] = useState('')
   const [notes, setNotes] = useState('')
   const [file, setFile] = useState(null)
+  const [fullImage, setFullImage] = useState(false)
   const [notify, setNotify] = useState(true)
   const [busy, setBusy] = useState(false)
   const [builds, setBuilds] = useState([])
@@ -1829,6 +1832,7 @@ function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, 
       formData.append('name', trimmedName)
       formData.append('notes', notes.trim())
       formData.append('notify', String(notify))
+      formData.append('fullImage', String(fullImage))
       formData.append('firmware', file)
 
       const res = await fetch(uploadUrl, {
@@ -1843,6 +1847,7 @@ function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, 
         setName('')
         setNotes('')
         setFile(null)
+        setFullImage(false)
         if (fileInputRef.current) fileInputRef.current.value = ''
         loadBuildInfo()
       } else {
@@ -1859,7 +1864,7 @@ function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, 
     setEdit((prev) =>
       prev?.id === build.id
         ? null
-        : { id: build.id, name: build.name, notes: build.notes || '', file: null, notify: false }
+        : { id: build.id, name: build.name, notes: build.notes || '', file: null, notify: false, fullImage: !!build.fullImage }
     )
   }
 
@@ -1878,6 +1883,7 @@ function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, 
         formData.append('name', editName)
         formData.append('notes', editNotes)
         formData.append('notify', String(edit.notify))
+        formData.append('fullImage', String(edit.fullImage))
         formData.append('firmware', edit.file)
         init = {
           method: 'PATCH',
@@ -1970,7 +1976,10 @@ function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, 
             {busy ? 'Uploading...' : 'Upload'}
           </Button>
         </div>
-        <NotifyToggle checked={notify} onChange={setNotify} />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {fullImageOption && <NotifyToggle label="Full Flash Image" checked={fullImage} onChange={setFullImage} />}
+          <NotifyToggle checked={notify} onChange={setNotify} />
+        </div>
       </div>
 
       {builds.length ? (
@@ -1981,7 +1990,7 @@ function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, 
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-stone-700">{build.name}</div>
                   <div className="text-xs text-stone-400">
-                    {formatMB(build.firmwareSize)} MB &middot;{' '}
+                    {formatMB(build.firmwareSize)} MB{build.fullImage && ' (full image)'} &middot;{' '}
                     {new Date(build.uploadedAt).toLocaleDateString()}
                     {build.notes && (
                       <>
@@ -2033,6 +2042,9 @@ function DeviceBuildCard({ secret, log, label, description, infoUrl, uploadUrl, 
                     placeholder="Replace or drop a .bin (optional)…"
                     onChange={(e) => setEdit({ ...edit, file: e.target.files[0] || null })}
                   />
+                  {edit.file && fullImageOption && (
+                    <NotifyToggle label="Full Flash Image" checked={edit.fullImage} onChange={(v) => setEdit({ ...edit, fullImage: v })} />
+                  )}
                   {edit.file && <NotifyToggle checked={edit.notify} onChange={(v) => setEdit({ ...edit, notify: v })} />}
                   <div className="flex gap-2">
                     <button
@@ -2286,6 +2298,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/sticky/info"
               uploadUrl="/api/device-build/sticky/upload"
               baseUrl="/api/device-build/sticky"
+              fullImageOption
               description={
                 <>
                   Upload the ESP32-S3 build served on the{' '}
@@ -2324,6 +2337,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/m5paper/info"
               uploadUrl="/api/device-build/m5paper/upload"
               baseUrl="/api/device-build/m5paper"
+              fullImageOption
               description="Upload the M5Paper build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
@@ -2334,6 +2348,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/m5papers3/info"
               uploadUrl="/api/device-build/m5papers3/upload"
               baseUrl="/api/device-build/m5papers3"
+              fullImageOption
               description="Upload the M5Paper S3 build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
@@ -2344,6 +2359,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/papermono/info"
               uploadUrl="/api/device-build/papermono/upload"
               baseUrl="/api/device-build/papermono"
+              fullImageOption
               description="Upload the M5PaperMono build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
@@ -2354,6 +2370,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/lilygo/info"
               uploadUrl="/api/device-build/lilygo/upload"
               baseUrl="/api/device-build/lilygo"
+              fullImageOption
               description="Upload the LilyGo T5 build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
@@ -2364,6 +2381,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/metalio/info"
               uploadUrl="/api/device-build/metalio/upload"
               baseUrl="/api/device-build/metalio"
+              fullImageOption
               description="Upload the Metalio E-INK4 build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
@@ -2374,6 +2392,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/metalio_plus/info"
               uploadUrl="/api/device-build/metalio_plus/upload"
               baseUrl="/api/device-build/metalio_plus"
+              fullImageOption
               description="Upload the Metalio E-INK4 Plus build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
@@ -2384,6 +2403,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/eego_a4/info"
               uploadUrl="/api/device-build/eego_a4/upload"
               baseUrl="/api/device-build/eego_a4"
+              fullImageOption
               description="Upload the EEGO Reader A4 build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard

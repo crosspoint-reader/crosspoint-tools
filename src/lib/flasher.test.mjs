@@ -7,6 +7,7 @@ import {
   CrossPointFlasher,
   X4_PRO_PARTITION_TABLE,
   buildPartitionTableBinary,
+  mergedImageWriteRanges,
   parsePartitionTable,
   pickBootAppPartition,
 } from './flasher.js'
@@ -237,4 +238,12 @@ test('partition table and app-only flash reads go through readFlash', async () =
 
   assert.deepEqual(flasher.espLoader.commands[0].data, [0x8000, 0x1000, 256, 1])
   assert.ok(flasher.layout.appSlots.length >= 1)
+})
+
+test('merged image writes skip the NVS partition and reject app-only images', () => {
+  const image = new Uint8Array(0x20000).fill(0xFF)
+  image.set(buildPartitionTableBinary(CROSSPOINT_PARTITION_TABLE), 0x8000)
+  const nvs = parsePartitionTable(image.slice(0x8000, 0x9000)).find((p) => p.type === 'data-nvs')
+  assert.deepEqual(mergedImageWriteRanges(image), [[0, nvs.offset], [nvs.offset + nvs.size, image.length]])
+  assert.throws(() => mergedImageWriteRanges(new Uint8Array(0x20000)), /Not a full flash image/)
 })

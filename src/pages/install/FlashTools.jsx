@@ -892,12 +892,16 @@ export default function FlashTools() {
             : action === 'rc'
               ? `CrossPoint ${rc.release?.tag || ''} RC`
               : activeDeviceBuild?.name || `${install.name} Beta`
-    const steps = [
-      'Connect to device',
-      'Write bootloader + partition table + firmware',
-      'Verify partition table',
-      'Reset device',
-    ]
+    // Admin-flagged merged image (bootloader + PT + app): written at 0x0 as-is.
+    const fullImage = !!activeDeviceBuild?.fullImage
+    const steps = fullImage
+      ? ['Connect to device', 'Write full flash image', 'Reset device']
+      : [
+          'Connect to device',
+          'Write bootloader + partition table + firmware',
+          'Verify partition table',
+          'Reset device',
+        ]
     const states = steps.map(() => 'pending')
 
     setRunning(true)
@@ -927,11 +931,22 @@ export default function FlashTools() {
       } else {
         firmware = await fetchDeviceBuildFirmware(model, activeDeviceBuild?.id)
       }
-      const bootloaderData = await fetchFlashAsset(install.bootloader, `${install.name} bootloader`)
-      const partitionTableData = install.partitions
-        ? await fetchFlashAsset(install.partitions, `${install.name} partition table`)
-        : null
-      const otadataData = await fetchFlashAsset('/firmware/sticky-boot-app0.bin', 'boot_app0')
+      const flashCallbacks = {
+        onStepChange: (idx, name, status) => {
+          states[idx] = status
+          setProgress((p) => (p ? { ...p, states: [...states] } : p))
+        },
+        onProgress: (step, current, total) => {
+          setPercent((current / total) * 100)
+        },
+      }
+      const bootAssets = fullImage ? null : {
+        bootloaderData: await fetchFlashAsset(install.bootloader, `${install.name} bootloader`),
+        partitionTableData: install.partitions
+          ? await fetchFlashAsset(install.partitions, `${install.name} partition table`)
+          : null,
+        otadataData: await fetchFlashAsset('/firmware/sticky-boot-app0.bin', 'boot_app0'),
+      }
 
       setProgress((p) => ({ ...p, status: null }))
 
@@ -941,23 +956,19 @@ export default function FlashTools() {
         deviceName: install.name,
         resetAfterReconnect: install.resetAfterReconnect,
       })
-      await flasher.repairBootRegion(CROSSPOINT_PARTITION_TABLE, {
-        bootloaderData,
-        bootloaderOffset: install.bootloaderOffset,
-        partitionTableData,
-        firmwareData: firmware,
-        otadataData,
-        flashSize: install.flashSize,
-        flashMode: install.flashMode,
-        flashFreq: install.flashFreq,
-        onStepChange: (idx, name, status) => {
-          states[idx] = status
-          setProgress((p) => (p ? { ...p, states: [...states] } : p))
-        },
-        onProgress: (step, current, total) => {
-          setPercent((current / total) * 100)
-        },
-      })
+      if (fullImage) {
+        await flasher.flashMergedImage(firmware, flashCallbacks)
+      } else {
+        await flasher.repairBootRegion(CROSSPOINT_PARTITION_TABLE, {
+          ...bootAssets,
+          bootloaderOffset: install.bootloaderOffset,
+          firmwareData: firmware,
+          flashSize: install.flashSize,
+          flashMode: install.flashMode,
+          flashFreq: install.flashFreq,
+          ...flashCallbacks,
+        })
+      }
 
       trackFirmwareFlash(analyticsDetails)
 
