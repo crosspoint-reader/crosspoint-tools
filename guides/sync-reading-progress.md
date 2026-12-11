@@ -1,4 +1,4 @@
-CrossPoint, the free, open source firmware for pocket e-readers like the Xteink X4, has KOReader progress sync built in. Sign in to the same sync account on your CrossPoint reader and on KOReader or another compatible app, and your place carries over between them. The default server, CrossPoint Sync, is free and speaks the standard KOReader sync protocol.
+CrossPoint, the free, open source firmware for pocket e-readers like the XTEINK X4, has KOReader progress sync built in. Sign in to the same sync account on your CrossPoint reader and on KOReader or another compatible app, and your place carries over between them. The default server, CrossPoint Sync, is free and speaks the standard KOReader sync protocol.
 
 ## Set up CrossPoint Sync (default)
 

@@ -45,10 +45,10 @@ export default function UnlockerPage() {
         <div className="pt-12 pb-2 sm:pt-16">
           <Eyebrow>Last resort</Eyebrow>
           <h1 className="mt-3 max-w-[24ch] font-display text-4xl font-semibold tracking-tight text-balance text-stone-900 sm:text-3xl">
-            OTA Xteink Unlocker
+            OTA XTEINK Unlocker
           </h1>
           <p className="mt-3 max-w-[52ch] text-lg text-pretty text-stone-600 sm:text-base/7">
-            For locked Xteink devices that won't take an SD card flash.
+            For locked XTEINK devices that won't take an SD card flash.
           </p>
           {device && <p className="mt-3 text-sm/6 text-stone-700">Choose {device.name} in the desktop tool.</p>}
         </div>
@@ -68,8 +68,8 @@ export default function UnlockerPage() {
 
         {/* X4 Pro: SD flashing needs the latest Licorice OS; otherwise the Unlocker */}
         {(!device || device.id === 'x4pro') && <div className="my-6 rounded-lg border border-stone-300 bg-stone-50 px-4 py-3 text-sm/6 text-stone-700">
-          <span className="font-semibold">Xteink X4 Pro:</span> update to the latest Licorice OS from
-          Xteink to enable SD card flashing. On older firmware, use the Unlocker — it packages
+          <span className="font-semibold">XTEINK X4 Pro:</span> update to the latest Licorice OS from
+          XTEINK to enable SD card flashing. On older firmware, use the Unlocker — it packages
           firmware into the encrypted OTA format the X4 Pro requires and installs it over the air.
         </div>}
 
@@ -79,7 +79,7 @@ export default function UnlockerPage() {
             How it works
           </h2>
           <p className="mt-2 text-sm/6 text-pretty text-stone-600">
-            Some Xteink readers ship with USB flashing disabled. Xteink Unlocker turns your
+            Some XTEINK readers ship with USB flashing disabled. XTEINK Unlocker turns your
             computer into a local hotspot that intercepts the
             device's official update channel and serves CrossPoint or Crossink instead of the stock
             firmware, installing community firmware entirely over the air. It does not unlock your

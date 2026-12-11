@@ -74,8 +74,8 @@ The [full release notes](https://github.com/crosspoint-reader/crosspoint-reader/
 
 [Seeed reTerminal Sticky](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-sticky.bin)
 
-[Xteink X4 and X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-x3-x4.bin)
+[XTEINK X4 and X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-x3-x4.bin)
 
-[Xteink X4 Classic](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-x4c.bin)
+[XTEINK X4 Classic](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-x4c.bin)
 
-[Xteink X4 Pro](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-x4pro.bin)
+[XTEINK X4 Pro](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/2.0.0/crosspoint-2.0.0-x4pro.bin)

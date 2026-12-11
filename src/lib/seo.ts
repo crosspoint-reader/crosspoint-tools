@@ -62,12 +62,12 @@ const PAGES: Record<string, PageMeta> = {
     description: 'Register a KOReader-compatible sync account and keep your reading progress in sync across devices.',
   },
   '/unlocker': {
-    title: 'OTA Xteink Unlocker',
-    description: "Unlock Xteink devices that won't take an SD card flash, over the air, so you can install CrossPoint.",
+    title: 'OTA XTEINK Unlocker',
+    description: "Unlock XTEINK devices that won't take an SD card flash, over the air, so you can install CrossPoint.",
   },
   '/unlock': {
     title: 'Other Ways to Install CrossPoint',
-    description: 'Help installing CrossPoint on Xteink readers with USB flashing disabled, including SD-card and OTA options.',
+    description: 'Help installing CrossPoint on XTEINK readers with USB flashing disabled, including SD-card and OTA options.',
   },
   '/contact': {
     title: 'Get in Touch',
@@ -87,7 +87,7 @@ const PAGES: Record<string, PageMeta> = {
   },
   '/device-comparison': {
     title: 'Device Comparison',
-    description: 'A hands-on comparison of CrossPoint e-readers: screens, buttons, touch, frontlights, and everyday reading with Xteink, Seeed, M5Stack, and EEGORead devices.',
+    description: 'A hands-on comparison of CrossPoint e-readers: screens, buttons, touch, frontlights, and everyday reading with XTEINK, Seeed, M5Stack, and EEGORead devices.',
   },
   '/blog': {
     title: 'Blog',
@@ -108,7 +108,7 @@ const PAGES: Record<string, PageMeta> = {
   },
   '/guides/footnotes-and-hyphenation': {
     title: 'Footnotes and Hyphenation on a Small E-Reader',
-    description: 'How CrossPoint handles EPUB footnotes, links, and language-aware hyphenation on small e-ink readers like the Xteink X4.',
+    description: 'How CrossPoint handles EPUB footnotes, links, and language-aware hyphenation on small e-ink readers like the XTEINK X4.',
   },
   '/brand': {
     title: 'Brand Kit',

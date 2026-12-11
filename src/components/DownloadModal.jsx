@@ -10,10 +10,10 @@ const CHANNEL_VISIBILITY_KEY = { insider: 'nightly', 'stock-en': 'stock-en', 'st
 // Download .bin modal: device picker + firmware picker (from /api/catalog) → download.
 
 const MODELS = [
-  { id: 'x4', name: 'Xteink X4', res: '480 × 800' },
-  { id: 'x3', name: 'Xteink X3', res: '528 × 792' },
-  { id: 'x4pro', name: 'Xteink X4 Pro', res: '480 × 800' },
-  { id: 'x4c', name: 'Xteink X4C', res: '480 × 800' },
+  { id: 'x4', name: 'XTEINK X4', res: '480 × 800' },
+  { id: 'x3', name: 'XTEINK X3', res: '528 × 792' },
+  { id: 'x4pro', name: 'XTEINK X4 Pro', res: '480 × 800' },
+  { id: 'x4c', name: 'XTEINK X4C', res: '480 × 800' },
 ]
 
 // ESP32-S3 devices (X4 Pro, X4C) aren't in /api/catalog and use the encrypted
@@ -27,15 +27,15 @@ function channelLabel(channel) {
   if (channel === 'stable') return 'Stable'
   if (channel === 'insider') return 'Insider (nightly)'
   if (channel === 'beta') return 'Beta'
-  if (channel === 'stock-en') return 'XTeink Factory · English'
-  if (channel === 'stock-ch') return 'XTeink Factory · Chinese'
+  if (channel === 'stock-en') return 'XTEINK Factory · English'
+  if (channel === 'stock-ch') return 'XTEINK Factory · Chinese'
   return channel
 }
 
 function stockReleases(model) {
   return ['en', 'ch'].map((lang) => ({
     id: `stock-${lang}-${model}`,
-    name: lang === 'en' ? 'XTeink Factory Firmware (English)' : 'XTeink Factory Firmware (Chinese)',
+    name: lang === 'en' ? 'XTEINK Factory Firmware (English)' : 'XTEINK Factory Firmware (Chinese)',
     channel: `stock-${lang}`,
     version: '',
     released_at: '',
@@ -181,7 +181,7 @@ export default function DownloadModal({ open, onClose }) {
       // wired up on the site.
       list.push({
         id: `${device}-stock-en`,
-        name: 'XTeink Factory Firmware (English)',
+        name: 'XTEINK Factory Firmware (English)',
         channel: 'stock-en',
         version: stockInfo?.version || '',
         released_at: '',

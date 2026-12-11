@@ -94,8 +94,8 @@ const ALL_FLASHER_DEVICES = DEVICES.map((d) => ({ id: d.id, label: d.name }))
 const OFFICIAL_RELEASES = [
   { key: 'crosspoint', label: 'CrossPoint', sub: 'Community · stable release', devices: ALL_FLASHER_DEVICES },
   { key: 'nightly', label: 'CrossPoint Nightly', sub: 'Insider', devices: ALL_FLASHER_DEVICES },
-  { key: 'stock-en', label: 'Stock English', sub: 'XTeink Factory' },
-  { key: 'stock-ch', label: 'Stock Chinese', sub: 'XTeink Factory' },
+  { key: 'stock-en', label: 'Stock English', sub: 'XTEINK Factory' },
+  { key: 'stock-ch', label: 'Stock Chinese', sub: 'XTEINK Factory' },
 ]
 
 // Checkbox pair ("Show on X3 / X4") driven by a hiddenDevices list. Both
@@ -2317,7 +2317,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/x4pro/info"
               uploadUrl="/api/device-build/x4pro/upload"
               baseUrl="/api/device-build/x4pro"
-              description="Upload the Xteink X4 Pro build offered in the homepage web flasher. Flashes to the OTA partition like the other Xteink devices. Each upload is added alongside the existing builds."
+              description="Upload the XTEINK X4 Pro build offered in the homepage web flasher. Flashes to the OTA partition like the other XTEINK devices. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
               secret={secret}
@@ -2327,7 +2327,7 @@ export default function AdminPage() {
               infoUrl="/api/device-build/x4c/info"
               uploadUrl="/api/device-build/x4c/upload"
               baseUrl="/api/device-build/x4c"
-              description="Upload the Xteink X4C build offered in the homepage web flasher. Flashes to the OTA partition like the other Xteink devices. Each upload is added alongside the existing builds."
+              description="Upload the XTEINK X4C build offered in the homepage web flasher. Flashes to the OTA partition like the other XTEINK devices. Each upload is added alongside the existing builds."
             />
             <DeviceBuildCard
               secret={secret}

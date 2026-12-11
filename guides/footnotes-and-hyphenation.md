@@ -1,4 +1,4 @@
-If your small e-reader shows footnotes or hyphenation badly, the reading software is usually the problem, not the book. CrossPoint is free, open source firmware for pocket readers like the Xteink X4, X3 and X4 Pro. It renders EPUB 2 and 3 with working footnotes and links, and hyphenation that follows the book's language.
+If your small e-reader shows footnotes or hyphenation badly, the reading software is usually the problem, not the book. CrossPoint is free, open source firmware for pocket readers like the XTEINK X4, X3 and X4 Pro. It renders EPUB 2 and 3 with working footnotes and links, and hyphenation that follows the book's language.
 
 ## Footnotes and links
 
@@ -19,6 +19,6 @@ Some EPUBs have messy markup. Run CrossPoint's built-in **EPUB Optimizer** from 
 
 ## Getting CrossPoint
 
-CrossPoint runs on the Xteink X4, X3, X4 Pro and X4 Classic, Seeed reTerminal Sticky, M5PaperMono, Metalio E-Ink 4, EEGO A4 and BOOX Picco. [Install it from your browser](/install), or [compare devices](/device-comparison) if you're still choosing.
+CrossPoint runs on the XTEINK X4, X3, X4 Pro and X4 Classic, Seeed reTerminal Sticky, M5PaperMono, Metalio E-Ink 4, EEGO A4 and BOOX Picco. [Install it from your browser](/install), or [compare devices](/device-comparison) if you're still choosing.
 
 Full reference: [Links and footnotes in the user guide](/docs#links-and-footnotes?doc=user_guide).

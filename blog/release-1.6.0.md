@@ -10,7 +10,7 @@ CrossPoint 1.6.0 is out. It's mostly bug fixes — the backlog of reports and ed
 
 ### Two more supported readers
 
-1.5.0 got CrossPoint onto its first ESP32-S3 device, the Seeed reTerminal Sticky. Now the **Xteink X4 Pro** and **M5Stack PaperMono** are supported as well.
+1.5.0 got CrossPoint onto its first ESP32-S3 device, the Seeed reTerminal Sticky. Now the **XTEINK X4 Pro** and **M5Stack PaperMono** are supported as well.
 
 Both get frontlight controls and swipe gestures. The X4 Pro also uses its capacitive Home key, with configurable long-press actions. Some hardware now supports USB Drive mode, so you can plug the reader into your computer and copy books to the SD card without setting up Wi-Fi first.
 
@@ -50,6 +50,6 @@ Thanks to everyone who filed reports, opened PRs or tested hardware.
 
 [Seeed reTerminal Sticky](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.0/crosspoint-1.6.0-sticky.bin)
 
-[Xteink X4 and X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.0/crosspoint-1.6.0-x3-x4.bin)
+[XTEINK X4 and X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.0/crosspoint-1.6.0-x3-x4.bin)
 
-[Xteink X4 Pro](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.0/crosspoint-1.6.0-x4pro.bin)
+[XTEINK X4 Pro](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.0/crosspoint-1.6.0-x4pro.bin)

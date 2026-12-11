@@ -259,7 +259,7 @@ export default function RoadmapPage() {
               <p className="mt-2 text-stone-600">
                 <span className="font-semibold text-stone-900">Goal:</span> Reduce memory and flash usage, clean up
                 the codebase, and land the SDK / HAL generalization work so CrossPoint runs cleanly on ESP32-based
-                e-reader hardware beyond Xteink (X3 / X4), including ESP32-S3 class devices.
+                e-reader hardware beyond XTEINK (X3 / X4), including ESP32-S3 class devices.
               </p>
 
               <FocusGrid
@@ -287,7 +287,7 @@ export default function RoadmapPage() {
 
               <p className="mt-4 rounded-lg bg-brand-50 px-3 py-2 text-xs text-brand-900 ring-1 ring-brand-200">
                 Phase 1 closed with the 1.6 release (September 5, 2026). CrossPoint now ships stable builds for
-                the Xteink X4 Pro and M5Stack PaperMono alongside the X3/X4 and Sticky, added X4 Classic board
+                the XTEINK X4 Pro and M5Stack PaperMono alongside the X3/X4 and Sticky, added X4 Classic board
                 support, and landed the SDK generalization work that made them possible — plus a 323&nbsp;KB
                 built-in font flash reduction. The 1.6.5 follow-up (September 27, 2026) made the X4 Classic an
                 officially supported device and cut heap fragmentation across EPUB, font, and image handling.
@@ -414,7 +414,7 @@ export default function RoadmapPage() {
             </h2>
             <p className="mt-4 max-w-2xl text-pretty text-stone-600">
               The goal of CrossPoint Reader is to create an efficient, open-source reading experience for ESP32-based
-              e-reader devices. Xteink hardware (X3, X4) is where the project started and remains a primary target,
+              e-reader devices. XTEINK hardware (X3, X4) is where the project started and remains a primary target,
               but CrossPoint is broadening to support the wider ecosystem of small ESP32 e-ink readers. A dedicated
               e-reader should do one thing exceptionally well:{' '}
               <strong className="font-semibold text-stone-900">facilitate focused reading.</strong>
@@ -432,7 +432,7 @@ export default function RoadmapPage() {
                 A lightweight, high-performance firmware that maximizes the potential of ESP32-based e-reader
                 hardware, prioritizing legibility, performance, and usability over "swiss-army-knife" functionality.{' '}
                 <strong className="font-semibold text-stone-900">Not</strong> a kitchen-sink firmware.{' '}
-                <strong className="font-semibold text-stone-900">Not</strong> Xteink-only. Device-specific code lives
+                <strong className="font-semibold text-stone-900">Not</strong> XTEINK-only. Device-specific code lives
                 behind the HAL / SDK boundary so the reader core stays portable across ESP32-C3, ESP32-S3, and
                 adjacent variants.
               </p>
@@ -673,7 +673,7 @@ export default function RoadmapPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-stone-600">
-                  Generalize SDK layers (display, input, storage, battery) away from Xteink-specific assumptions.
+                  Generalize SDK layers (display, input, storage, battery) away from XTEINK-specific assumptions.
                 </p>
                 <p className="mt-3 text-xs text-stone-500">
                   <strong className="font-semibold text-stone-700">Status:</strong> The generalized SDK landed in

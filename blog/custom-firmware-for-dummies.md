@@ -6,7 +6,7 @@ github: Uri-Tauber
 date: 2026-08-26T08:36:53+03:00
 ---
 
-So you bought an Xteink e-reader, and someone online told you to flash CrossPoint on it. You have no idea what that means. Don’t worry. This guide explains what custom firmware is, why you might want it, and how to avoid turning your e-reader into a very elegant paperweight.
+So you bought an XTEINK e-reader, and someone online told you to flash CrossPoint on it. You have no idea what that means. Don’t worry. This guide explains what custom firmware is, why you might want it, and how to avoid turning your e-reader into a very elegant paperweight.
 
 ## What Is Firmware, Anyway?
 
@@ -18,7 +18,7 @@ When you download an app for Windows, macOS, or Android, it runs inside an opera
 
 Good question. If you bought an M5PaperMono or a reTerminal Sticky, your device shipped with no firmware at all, and flashing CrossPoint (or something else) is the only way to turn them into a working device.
 
-If you bought an Xteink X3 or X4 Pro, though, your e-reader already came with firmware from the factory. In that case, there are still a few reasons you might consider flashing CrossPoint:
+If you bought an XTEINK X3 or X4 Pro, though, your e-reader already came with firmware from the factory. In that case, there are still a few reasons you might consider flashing CrossPoint:
 
 - **Better typography.** Stock firmware handles basic bold and italic text, but more complicated book formatting can fall apart. CrossPoint has a much more capable text-rendering engine.
 - **Syncing progress across devices.** If you read on a different e-reader at home, CrossPoint supports syncing with KOReader — we even run our own sync server.
@@ -48,9 +48,9 @@ Before installing a fork, check whether it explicitly supports your exact device
 
 **Forks die.** One maintainer gets busy, or bored, or just moves on, and the updates stop. Sometimes it still works fine. Sometimes it quietly stops booting on your specific hardware and nobody's around to fix it.
 
-**Xteink doesn't owe the firmware community anything.** Some of their business decisions have made life a bit harder for developers. In April 2026, they started selling devices in mainland China that are locked against alternative firmware — the idea being to sell devices cheaper domestically without cutting into what overseas buyers already paid full price for. You can get around the lock with an SD card install or our [unlocker tool](https://crosspointreader.com/unlock), but not every firmware supports that. A lot of people swapped CrossPoint for some fork or another, regretted it, and found out there was no going back. Stuck on firmware that doesn't work — for good.
+**XTEINK doesn't owe the firmware community anything.** Some of their business decisions have made life a bit harder for developers. In April 2026, they started selling devices in mainland China that are locked against alternative firmware — the idea being to sell devices cheaper domestically without cutting into what overseas buyers already paid full price for. You can get around the lock with an SD card install or our [unlocker tool](https://crosspointreader.com/unlock), but not every firmware supports that. A lot of people swapped CrossPoint for some fork or another, regretted it, and found out there was no going back. Stuck on firmware that doesn't work — for good.
 
-Then in July 2026, Xteink started shipping different hardware variants for the exact same model. There are now two versions of the X3, three of the X4 Pro. Two identical-looking e-readers might speak entirely different digital languages inside. Flash outdated firmware, and your screen just stay froze while the internal hardware screams into the void.
+Then in July 2026, XTEINK started shipping different hardware variants for the exact same model. There are now two versions of the X3, three of the X4 Pro. Two identical-looking e-readers might speak entirely different digital languages inside. Flash outdated firmware, and your screen just stay froze while the internal hardware screams into the void.
 
 The latest version of CrossPoint supports every variant currently on the market. We don't recommend flashing an older CrossPoint build, or any firmware you haven't first confirmed actually matches your specific device.
 

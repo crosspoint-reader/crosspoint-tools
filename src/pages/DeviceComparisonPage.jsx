@@ -9,7 +9,7 @@ import './device-comparison.css'
 
 const renderMarkdown = createMarkdownRenderer()
 const SECTIONS = [
-  ['Xteink', 'xteink-devices'],
+  ['XTEINK', 'xteink-devices'],
   ['Seeed', 'seeed-devices'],
   ['M5Stack', 'm5stack-devices'],
   ['LilyGo', 'lilygo-devices'],

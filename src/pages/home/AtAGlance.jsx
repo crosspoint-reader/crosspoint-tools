@@ -4,11 +4,11 @@
 import { Link } from 'react-router-dom'
 import { posts } from '../blog/posts.js'
 
-export const DEVICES = 'Xteink X4, X3, X4 Pro and X4 Classic, Seeed reTerminal Sticky, M5PaperMono, Metalio E-Ink 4, EEGO A4 and BOOX Picco'
+export const DEVICES = 'XTEINK X4, X3, X4 Pro and X4 Classic, Seeed reTerminal Sticky, M5PaperMono, Metalio E-Ink 4, EEGO A4 and BOOX Picco'
 const release = posts.find((p) => p.slug.startsWith('release-'))
 
 const FACTS = [
-  ['What it is', 'Free, open source (MIT) reading software that replaces the stock firmware on compact e-readers. Community-built, partnered with device makers including Xteink.'],
+  ['What it is', 'Free, open source (MIT) reading software that replaces the stock firmware on compact e-readers. Community-built, partnered with device makers including XTEINK.'],
   ['Price', 'Free. Updates are free too (over Wi-Fi on most devices), and so is CrossPoint Sync.'],
   release && ['Latest release', <><Link className="underline" to={`/blog/${release.slug}`}>{release.title}</Link>{release.date && `, ${new Date(release.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`}</>],
   ['Runs on', <>{DEVICES}. <Link className="underline" to="/devices">See all devices</Link>.</>],

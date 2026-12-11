@@ -25,8 +25,8 @@ import {
 } from './insider/buildShared.jsx'
 
 const MODELS = [
-  { id: 'x4', name: 'Xteink X4', res: '480 × 800' },
-  { id: 'x3', name: 'Xteink X3', res: '528 × 792' },
+  { id: 'x4', name: 'XTEINK X4', res: '480 × 800' },
+  { id: 'x3', name: 'XTEINK X3', res: '528 × 792' },
 ]
 
 const STATUS_META = {
@@ -161,7 +161,7 @@ export default function InsiderPage() {
       states[0] = 'done'
       setFlashStates([...states])
 
-      const flasher = new CrossPointFlasher(serialPort, { expectedChip: 'ESP32-C3', deviceName: 'Xteink' })
+      const flasher = new CrossPointFlasher(serialPort, { expectedChip: 'ESP32-C3', deviceName: 'XTEINK' })
       await flasher.flashFirmware(firmware, {
         skipReset: true,
         onStepChange: (idx, name, status) => {
@@ -404,7 +404,7 @@ export default function InsiderPage() {
       states[0] = 'done'
       setCfFlashStates([...states])
 
-      const flasher = new CrossPointFlasher(serialPort, { expectedChip: 'ESP32-C3', deviceName: 'Xteink' })
+      const flasher = new CrossPointFlasher(serialPort, { expectedChip: 'ESP32-C3', deviceName: 'XTEINK' })
       await flasher.flashFirmware(firmware, {
         skipReset: true,
         onStepChange: (idx, name, status) => {

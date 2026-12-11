@@ -1,4 +1,4 @@
-Yes, you can send books from Calibre to a small e-ink reader over Wi-Fi if it runs CrossPoint, the free, open source firmware for readers like the Xteink X4, X3 and X4 Pro. Install the CrossPoint Reader plugin in Calibre, put the reader in **Calibre Wireless** mode, and use Calibre's normal **Send to device** command. You don't need a cable or SD card reader.
+Yes, you can send books from Calibre to a small e-ink reader over Wi-Fi if it runs CrossPoint, the free, open source firmware for readers like the XTEINK X4, X3 and X4 Pro. Install the CrossPoint Reader plugin in Calibre, put the reader in **Calibre Wireless** mode, and use Calibre's normal **Send to device** command. You don't need a cable or SD card reader.
 
 ## 1. Install the CrossPoint plugin in Calibre
 

@@ -31,7 +31,7 @@ import { DEVICE_INSTALLS } from './install/FlashTools.jsx'
 // catalog).
 const DEBUG_DEVICES = {
   x4: {
-    name: 'Xteink X4',
+    name: 'XTEINK X4',
     chip: 'ESP32-C3',
     layouts: [
       { value: 'X4', label: 'CrossPoint (X4) layout', table: X4_PARTITION_TABLE },
@@ -40,12 +40,12 @@ const DEBUG_DEVICES = {
     ],
   },
   x4pro: {
-    name: 'Xteink X4 Pro',
+    name: 'XTEINK X4 Pro',
     chip: 'ESP32-S3',
     layouts: [{ value: 'X4PRO', label: 'Factory-compatible (X4 Pro) layout', table: X4_PRO_PARTITION_TABLE }],
   },
   x3: {
-    name: 'Xteink X3',
+    name: 'XTEINK X3',
     chip: 'ESP32-C3',
     layouts: [
       { value: 'X4', label: 'CrossPoint (X4) layout', table: X4_PARTITION_TABLE },
@@ -913,7 +913,7 @@ export default function DebugPage() {
           Debug
         </h1>
         <p className="mt-4 max-w-[60ch] text-lg text-pretty text-stone-600">
-          Low-level tools for inspecting Xteink devices.
+          Low-level tools for inspecting XTEINK devices.
         </p>
 
         <div className="mt-10 space-y-12">

@@ -4900,10 +4900,10 @@ const ISSUE_TYPE_OPTIONS = [
 ] as const;
 
 const ISSUE_DEVICE_OPTIONS = [
-  { value: 'x3', label: 'Xteink X3', gh: 'device-x3-only' },
-  { value: 'x4', label: 'Xteink X4', gh: 'device-x4-only' },
-  { value: 'x4pro', label: 'Xteink X4 Pro', gh: 'device-x4pro' },
-  { value: 'x4c', label: 'Xteink X4C', gh: 'device-x4c' },
+  { value: 'x3', label: 'XTEINK X3', gh: 'device-x3-only' },
+  { value: 'x4', label: 'XTEINK X4', gh: 'device-x4-only' },
+  { value: 'x4pro', label: 'XTEINK X4 Pro', gh: 'device-x4pro' },
+  { value: 'x4c', label: 'XTEINK X4C', gh: 'device-x4c' },
   { value: 'sticky', label: 'Seeed Sticky', gh: 'device-sticky' },
   { value: 'papermono', label: 'M5PaperMono', gh: 'device-papermono' },
   { value: 'x3x4', label: 'Both X3 & X4', gh: 'x4-and-x3-issue' },

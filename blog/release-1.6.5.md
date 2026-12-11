@@ -64,7 +64,7 @@ On the **X4 Pro**, the Home key is much more flexible now. Tap, double-tap, and 
 
 ### X4 Classic support
 
-The **Xteink X4 Classic**, based on the ESP32-S3, is now officially supported.
+The **XTEINK X4 Classic**, based on the ESP32-S3, is now officially supported.
 
 ### Languages, EPUB fixes, and the smaller stuff
 
@@ -90,8 +90,8 @@ The [full release notes](https://github.com/crosspoint-reader/crosspoint-reader/
 
 [Seeed reTerminal Sticky](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.5/crosspoint-1.6.5-sticky.bin)
 
-[Xteink X4 and X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.5/crosspoint-1.6.5-x3-x4.bin)
+[XTEINK X4 and X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.5/crosspoint-1.6.5-x3-x4.bin)
 
-[Xteink X4 Classic](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.5/crosspoint-1.6.5-x4c.bin)
+[XTEINK X4 Classic](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.5/crosspoint-1.6.5-x4c.bin)
 
-[Xteink X4 Pro](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.5/crosspoint-1.6.5-x4pro.bin)
+[XTEINK X4 Pro](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/1.6.5/crosspoint-1.6.5-x4pro.bin)

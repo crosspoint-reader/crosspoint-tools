@@ -169,7 +169,7 @@ const MODELS = DEVICES
 
 // Step 1a of the picker: pick a brand, then one of its devices.
 const BRANDS = [
-  { id: 'xteink', name: 'Xteink', logo: '/brands/xteink.png', models: ['x4', 'x4pro', 'x4c', 'x3'] },
+  { id: 'xteink', name: 'XTEINK', logo: '/brands/xteink.png', models: ['x4', 'x4pro', 'x4c', 'x3'] },
   { id: 'm5stack', name: 'M5Stack', logo: '/brands/m5stack.png', models: ['m5paper', 'm5papers3', 'papermono'] },
   { id: 'seeed', name: 'Seeed', logo: '/brands/seeed.png', models: ['sticky'] },
   { id: 'lilygo', name: 'LilyGo', logo: '/brands/lilygo.png', models: ['lilygo'] },
@@ -1197,14 +1197,14 @@ export default function FlashTools() {
                     ))}
                   {XTEINK_PRO_MODELS.has(model) && (
                     <button type="button" onClick={() => selectFw('stock-en')} aria-pressed={fw === 'stock-en'} className={cardClass(fw === 'stock-en')}>
-                      <span className="block text-sm font-semibold text-stone-900">XTeink Factory Firmware</span>
+                      <span className="block text-sm font-semibold text-stone-900">XTEINK Factory Firmware</span>
                       <span className="mt-1 block text-xs text-stone-600">Stock English</span>
                     </button>
                   )}
                   {!DEVICE_BUILD_MODELS.includes(model) && (!isReleaseHidden('stock-en') || !isReleaseHidden('stock-ch')) && (
                     <DropdownCard
                       active={fw === 'stock-en' || fw === 'stock-ch'}
-                      title="XTeink Factory Firmware"
+                      title="XTEINK Factory Firmware"
                       sub="Stock"
                       subClass="text-stone-600"
                       value={fw === 'stock-en' || fw === 'stock-ch' ? fw : ''}
@@ -1386,13 +1386,13 @@ export default function FlashTools() {
                   {(fw === 'stock-en' || fw === 'stock-ch') && (
                     <div>
                       <div className="text-sm font-semibold text-stone-900">
-                        {fw === 'stock-en' ? 'XTeink Factory Firmware (English)' : 'XTeink Factory Firmware (Chinese)'}
+                        {fw === 'stock-en' ? 'XTEINK Factory Firmware (English)' : 'XTEINK Factory Firmware (Chinese)'}
                       </div>
                       <div className="mt-1 font-mono text-xs text-stone-600 tabular-nums">
                         {stock[fw === 'stock-en' ? 'en' : 'ch'].text}
                       </div>
                       <p className="mt-2 text-xs text-stone-600">
-                        This is the manufacturer's factory firmware from XTeink — it is not a
+                        This is the manufacturer's factory firmware from XTEINK — it is not a
                         CrossPoint release. To install CrossPoint, go back and pick a CrossPoint
                         build instead.
                       </p>
@@ -1536,7 +1536,7 @@ export default function FlashTools() {
                 <p className="mt-2">Check that your USB cable supports data, try another USB port, and close other flashing tools before trying again.</p>
                 {['x3', 'x4', 'x4pro', 'x4c'].includes(model) && (
                   <p className="mt-3">
-                    Some Xteink readers have USB flashing disabled. If your reader still does not appear,{' '}
+                    Some XTEINK readers have USB flashing disabled. If your reader still does not appear,{' '}
                     <Link to={`/unlock?device=${model}`} className="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800">see other ways to install CrossPoint</Link>.
                   </p>
                 )}

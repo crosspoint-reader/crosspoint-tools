@@ -18,7 +18,7 @@ CrossPoint Sync is open-source software that anyone can run. If you use a sync s
 
 ### Analytics
 
-We use [Fathom Analytics](https://usefathom.com) to count page views and a few events, like "firmware flashed to an Xteink X4." Fathom doesn't use cookies and doesn't collect personal information. We also keep a simple counter of how many times each kind of device has been flashed from the site. It records the device model and firmware channel, nothing about you.
+We use [Fathom Analytics](https://usefathom.com) to count page views and a few events, like "firmware flashed to an XTEINK X4." Fathom doesn't use cookies and doesn't collect personal information. We also keep a simple counter of how many times each kind of device has been flashed from the site. It records the device model and firmware channel, nothing about you.
 
 ### Flashing and the browser tools
 

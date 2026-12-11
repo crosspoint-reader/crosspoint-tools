@@ -116,9 +116,9 @@ const MONTHS = [
 ]
 
 const DEVICES = [
-  ['/device-comparison/x4_og_front.webp', 'Xteink X4'],
-  ['/device-comparison/x3_front.webp', 'Xteink X3'],
-  ['/device-comparison/x4pro_front.webp', 'Xteink X4 Pro'],
+  ['/device-comparison/x4_og_front.webp', 'XTEINK X4'],
+  ['/device-comparison/x3_front.webp', 'XTEINK X3'],
+  ['/device-comparison/x4pro_front.webp', 'XTEINK X4 Pro'],
   ['/device-comparison/sticky_front.webp', 'reTerminal Sticky'],
   ['/device-comparison/m5papermono_front.webp', 'M5PaperMono'],
   ['/device-comparison/eego_front.webp', 'EEGO A4'],
@@ -313,7 +313,7 @@ function Language() {
           <li><time dateTime="2026-07-13">JUL 13</time><b>Arabic shaping</b></li>
           <li><time dateTime="2026-11-19">NOV 19</time><b>Indic scripts</b></li>
         </ol>
-        <Quote tone="ochre">I decided to buy the Xteink X3 after seeing that Crosspoint was an open source project that supports the device.</Quote>
+        <Quote tone="ochre">I decided to buy the XTEINK X3 after seeing that Crosspoint was an open source project that supports the device.</Quote>
       </div>
     </section>
   )

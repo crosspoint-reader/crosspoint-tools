@@ -1,4 +1,4 @@
-A pocket e-reader running CrossPoint can browse and download books straight from OPDS catalogs over Wi-Fi. CrossPoint is free, open source firmware for readers like the Xteink X4 and X4 Pro. It supports OPDS 1.x and, since CrossPoint 2.0, OPDS 2.0 catalogs. You can save up to eight servers, including your own Calibre library, and search, page through, and download books on the device.
+A pocket e-reader running CrossPoint can browse and download books straight from OPDS catalogs over Wi-Fi. CrossPoint is free, open source firmware for readers like the XTEINK X4 and X4 Pro. It supports OPDS 1.x and, since CrossPoint 2.0, OPDS 2.0 catalogs. You can save up to eight servers, including your own Calibre library, and search, page through, and download books on the device.
 
 ## Add a catalog
 

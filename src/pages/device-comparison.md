@@ -1,20 +1,20 @@
 CrossPoint now supports a wide range of e-readers, and each one comes with a slightly different combination of screen, buttons, frontlight, touch, performance, and price. There isn’t one device that suits everyone, so we put together a practical overview of all the options — how each device feels in day-to-day use, and what its main strengths and weaknesses are.
 
-## Xteink devices
+## XTEINK devices
 
-If you’re buying one for CrossPoint, check that it’s the unlocked global version. That’s what you get from Xteink’s own website. The Chinese version can run CrossPoint too, but getting it installed takes a few more steps.
+If you’re buying one for CrossPoint, check that it’s the unlocked global version. That’s what you get from XTEINK’s own website. The Chinese version can run CrossPoint too, but getting it installed takes a few more steps.
 
 ### X4
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x4_og_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4, front view">
-      <img src="/device-comparison/x4_og_front.webp" alt="Xteink X4, front view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4_og_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X4, front view">
+      <img src="/device-comparison/x4_og_front.webp" alt="XTEINK X4, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x4_og_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4, left-side view">
-      <img src="/device-comparison/x4_og_left.webp" alt="Xteink X4, left-side view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4_og_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X4, left-side view">
+      <img src="/device-comparison/x4_og_left.webp" alt="XTEINK X4, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -25,28 +25,28 @@ As for downsides, the lack of a frontlight bothers me the most. To read in bed a
 
 It uses the weaker ESP32-C3 processor, so some CrossPoint features don’t work here, such as USB file transfer and TTF font support, but for a reading-only device, it’s perfectly adequate.
 
-Unfortunately, Xteink has discontinued the X4, so it is no longer available from their official store. You may still be able to find one on AliExpress or eBay.
+Unfortunately, XTEINK has discontinued the X4, so it is no longer available from their official store. You may still be able to find one on AliExpress or eBay.
 
 ### X3
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x3_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X3, front view">
-      <img src="/device-comparison/x3_front.webp" alt="Xteink X3, front view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x3_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X3, front view">
+      <img src="/device-comparison/x3_front.webp" alt="XTEINK X3, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x3_right.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X3, right-side view">
-      <img src="/device-comparison/x3_right.webp" alt="Xteink X3, right-side view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x3_right.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X3, right-side view">
+      <img src="/device-comparison/x3_right.webp" alt="XTEINK X3, right-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
 
 The X4’s little brother. It adds a gyroscope, which lets you turn pages by shaking the device, and an internal clock that lets CrossPoint display the time in the status bar.
 
-Besides that, it is smaller and lighter, and the screen has a higher pixel density (259 PPI compared with about 219 PPI on the other three Xteink devices). It uses the same ESP32-C3 as the original X4.
+Besides that, it is smaller and lighter, and the screen has a higher pixel density (259 PPI compared with about 219 PPI on the other three XTEINK devices). It uses the same ESP32-C3 as the original X4.
 
-Xteink made a controversial decision here by replacing the USB-C port with pogo pins. Many people complain about this change, as it means carrying a second cable instead of just using the same USB-C cable as everything else, with the added risk of losing or damaging it. Personally, for a device that only needs charging once or twice a month, it doesn’t bother me at all. The pogo-pin connector isn’t something proprietary that Xteink invented, and cheap replacement cables are easy to find on Amazon or AliExpress.
+XTEINK made a controversial decision here by replacing the USB-C port with pogo pins. Many people complain about this change, as it means carrying a second cable instead of just using the same USB-C cable as everything else, with the added risk of losing or damaging it. Personally, for a device that only needs charging once or twice a month, it doesn’t bother me at all. The pogo-pin connector isn’t something proprietary that XTEINK invented, and cheap replacement cables are easy to find on Amazon or AliExpress.
 
 Personally, I prefer the X4’s rocker. I can go forward and back with the same thumb. Some people like the X3 layout, though. Set both side buttons to go forward in CrossPoint and you can switch hands without having to reach around to the other side.
 
@@ -54,18 +54,18 @@ Personally, I prefer the X4’s rocker. I can go forward and back with the same 
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x4pro_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Pro, front view">
-      <img src="/device-comparison/x4pro_front.webp" alt="Xteink X4 Pro, front view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4pro_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X4 Pro, front view">
+      <img src="/device-comparison/x4pro_front.webp" alt="XTEINK X4 Pro, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x4pro_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Pro, left-side view">
-      <img src="/device-comparison/x4pro_left.webp" alt="Xteink X4 Pro, left-side view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4pro_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X4 Pro, left-side view">
+      <img src="/device-comparison/x4pro_left.webp" alt="XTEINK X4 Pro, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
 
-The first Xteink to use the more powerful ESP32-S3. At $100, it’s the Xteink I’d look at if you read in bed. You can adjust the frontlight from cool to warm, and the touchscreen makes things like looking up a word much easier.
+The first XTEINK to use the more powerful ESP32-S3. At $100, it’s the XTEINK I’d look at if you read in bed. You can adjust the frontlight from cool to warm, and the touchscreen makes things like looking up a word much easier.
 
 It uses pogo pins and has a page button on each side, like the X3. There’s also a touch button below the screen.
 
@@ -75,13 +75,13 @@ Put it next to the Classic in daylight and you can see the trade-off. The Classi
 
 <div class="comparison-gallery">
   <figure>
-    <a href="/device-comparison/x4classic_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Classic, front view">
-      <img src="/device-comparison/x4classic_front.webp" alt="Xteink X4 Classic, front view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4classic_front.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X4 Classic, front view">
+      <img src="/device-comparison/x4classic_front.webp" alt="XTEINK X4 Classic, front view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
   <figure>
-    <a href="/device-comparison/x4classic_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of Xteink X4 Classic, left-side view">
-      <img src="/device-comparison/x4classic_left.webp" alt="Xteink X4 Classic, left-side view" width="900" height="1200" loading="lazy" decoding="async">
+    <a href="/device-comparison/x4classic_left.webp" target="_blank" rel="noopener noreferrer" aria-label="View larger photo of XTEINK X4 Classic, left-side view">
+      <img src="/device-comparison/x4classic_left.webp" alt="XTEINK X4 Classic, left-side view" width="900" height="1200" loading="lazy" decoding="async">
     </a>
   </figure>
 </div>
@@ -90,7 +90,7 @@ The replacement for the original X4. Buttons only, with no frontlight.
 
 Compared with the original X4, the Classic has a more powerful ESP32-S3 processor, an internal clock, a gyroscope, and a slightly larger battery. It also uses pogo pins, and the button placement is similar to the X3 rather than the original X4.
 
-Without touch or frontlight layers, it has one of the whitest backgrounds and best contrast levels in the Xteink family.
+Without touch or frontlight layers, it has one of the whitest backgrounds and best contrast levels in the XTEINK family.
 
 If you liked the original X4 and rarely wished it had a light, X4 Classic is an awesome device. You still get that clean screen and a button for everything.
 
@@ -113,7 +113,7 @@ If you liked the original X4 and rarely wished it had a light, X4 Classic is an 
 
 The Sticky is technically meant to be a magnetic sticky-note-style display for your refrigerator, but it works surprisingly well as an e-reader.
 
-When I first got my unit, it felt a little cheap in the hand, less premium than the Xteink devices. After using it for quite a while, though, I can say that it is a solid and durable device.
+When I first got my unit, it felt a little cheap in the hand, less premium than the XTEINK devices. After using it for quite a while, though, I can say that it is a solid and durable device.
 
 It runs on the ESP32-S3 and has a touchscreen. There’s no frontlight. At $50, it’s one of the cheaper options available.
 

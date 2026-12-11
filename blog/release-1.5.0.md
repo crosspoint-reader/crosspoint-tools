@@ -10,7 +10,7 @@ This was the longest gap we've ever had between releases. Sorry for the wait —
 
 ### Seeed reTerminal Sticky support
 
-CrossPoint has been ESP32-C3 only since day one (XTeink X3/X4). That changes with this release: we're adding support for **ESP32-S3** devices, starting with the **Seeed reTerminal Sticky**.
+CrossPoint has been ESP32-C3 only since day one (XTEINK X3/X4). That changes with this release: we're adding support for **ESP32-S3** devices, starting with the **Seeed reTerminal Sticky**.
 
 Thanks to Seeed Studio for reaching out, sending test hardware, and being genuinely great to work with throughout.
 
@@ -50,16 +50,16 @@ KOReader sync now handles custom sync servers, account registration, and metadat
 
 We also added the Vollkorn serif font (grab it from Manage Fonts), cleaned up `<br>` handling and list bullet alignment, and expanded CSS `text-decoration` support. Translations got updates across almost every language, plus brand new Norwegian Bokmål, Indonesian, and Bosnian translations.
 
-[paulporto](https://github.com/paulporto) managed to save his bricked device by flashing firmware directly to the flash chip on an XTeink X4 motherboard. Not a simple procedure, and fairly risky, but good to know it's possible. His guide is here: [fix-bricked-xteink.md](https://github.com/crosspoint-reader/crosspoint-reader/blob/develop/docs/fix-bricked-xteink.md).
+[paulporto](https://github.com/paulporto) managed to save his bricked device by flashing firmware directly to the flash chip on an XTEINK X4 motherboard. Not a simple procedure, and fairly risky, but good to know it's possible. His guide is here: [fix-bricked-xteink.md](https://github.com/crosspoint-reader/crosspoint-reader/blob/develop/docs/fix-bricked-xteink.md).
 
-One of the bigger headaches this past month: XTeink started shipping X3 and X4 units with different internal hardware — not an upgrade, just a cost-driven change. A bunch of users who flashed an older CrossPoint build found their screen didn't work, or the battery drained in a day. We think we've now identified all the hardware variants out there, and CrossPoint should handle them fine. If your device isn't working right, please open a GitHub issue ASAP so we can push an emergency fix.
+One of the bigger headaches this past month: XTEINK started shipping X3 and X4 units with different internal hardware — not an upgrade, just a cost-driven change. A bunch of users who flashed an older CrossPoint build found their screen didn't work, or the battery drained in a day. We think we've now identified all the hardware variants out there, and CrossPoint should handle them fine. If your device isn't working right, please open a GitHub issue ASAP so we can push an emergency fix.
 
-The XTeink X4 Pro isn't supported in this build yet — a beta is up on the site for testers.
+The XTEINK X4 Pro isn't supported in this build yet — a beta is up on the site for testers.
 
 > [!NOTE]
 > If you're upgrading from **v1.0.0 or earlier**, install **v1.4.1** first before this release. Skipping that step will reset your settings to default.
 
 # Downloads
 
-[Xteink X4/X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/v1.5.0/firmware.bin)
+[XTEINK X4/X3](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/v1.5.0/firmware.bin)
 [Seeed reTerminal Sticky](https://github.com/crosspoint-reader/crosspoint-reader/releases/download/v1.5.0/sticky.bin)
