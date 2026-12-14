@@ -1619,7 +1619,7 @@ export default function FlashTools() {
           )}
         </div>
         <p className="mt-12 text-sm/6 text-stone-600">
-          <Link to="/debug" className="text-brand-700 underline underline-offset-2">Advanced flash controls</Link>
+          <Link to="/debug" className="text-brand-700 underline underline-offset-2">Firmware Downloads &amp; Debugging Tools</Link>
         </p>
       </div>
     </section>
