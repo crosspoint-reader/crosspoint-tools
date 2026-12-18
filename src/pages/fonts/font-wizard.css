@@ -1,0 +1,292 @@
+/* Font setup wizard (FontWizard.jsx). Sits in the page layout, scoped under .fw. */
+.fw {
+  --bg-paper: var(--color-stone-50);
+  --bg-panel: var(--color-panel);
+  --bg-panel-hover: var(--color-stone-200);
+  --bg-backdrop: #dcdcd0;
+  --ink: var(--color-stone-900);
+  --ink-muted: #6c7066;
+  --brand: var(--color-brand-700);
+  --brand-hover: #254034;
+  --line: #d3d3c6;
+  --line-dashed: #b3b4a7;
+  --radius: 2px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* ── Full-screen Modal Shell ── */
+.fw-modal-shell {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* ── Modal Main Stage ── */
+.fw-modal-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 460px;
+  padding: 48px 32px;
+}
+
+.fw-step-panel {
+  width: 100%;
+  max-width: 920px;
+  animation: fw-stepEnter 280ms var(--ease) both;
+}
+
+@keyframes fw-stepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fw-step-heading {
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.fw-step-lead {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  max-width: 560px;
+  margin-bottom: 36px;
+}
+
+/* ── Step 1: Two Large Choices ── */
+.fw-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 36px;
+}
+
+.fw-choice-card {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 280px;
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+}
+
+.fw-choice-card:hover {
+  border-color: var(--brand);
+}
+
+.fw-choice-card.fw-is-featured {
+  border-color: var(--brand);
+}
+
+.fw-choice-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fw-choice-format {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+.fw-choice-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.fw-choice-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin-bottom: 28px;
+}
+
+/* ── Single-step Content Boxes (Steps 2, 3, 4 in Modal) ── */
+.fw-detail-box {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+  max-width: 680px;
+}
+
+.fw-specimen-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.fw-specimen-item {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.fw-specimen-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.fw-specimen-glyph {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.fw-specimen-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--brand);
+  margin-top: 8px;
+  display: block;
+}
+
+/* ── Device Folder Tree (from Style Reference) ── */
+.fw-folder-tree {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--ink);
+  background-color: var(--bg-paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-top: 24px;
+}
+
+.fw-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.fw-tree-root {
+  color: var(--brand);
+  font-weight: 500;
+}
+
+.fw-tree-branch {
+  margin-left: 9px;
+  padding-left: 20px;
+  border-left: 1px dashed var(--line-dashed);
+  padding-top: 6px;
+}
+
+.fw-tree-node {
+  position: relative;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.fw-tree-node::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 13px;
+  width: 14px;
+  border-top: 1px dashed var(--line-dashed);
+}
+
+.fw-tree-folder-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.fw-tree-file-name {
+  color: var(--ink-muted);
+}
+
+.fw-tree-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+/* ── Modal Footer ── */
+.fw-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 32px 32px;
+}
+
+.fw-footer-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fw-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fw-builder-note {
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+/* Phones: give the folder tree room so filenames stay on one line. */
+@media (max-width: 600px) {
+  .fw-detail-box {
+    padding: 20px;
+  }
+
+  .fw-folder-tree {
+    padding: 16px;
+  }
+}
+
+/* The download / copy / select boxes share one screen. */
+.fw-install-step + .fw-install-step {
+  margin-top: 16px;
+}

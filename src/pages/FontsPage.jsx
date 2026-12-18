@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Layout from '../components/Layout.jsx'
 import FontPreview from './fonts/FontPreview.jsx'
+import FontWizard from './fonts/FontWizard.jsx'
 import { Eyebrow } from '../components/ui.jsx'
 import FileDropzone from '../components/FileDropzone.jsx'
 import {
@@ -37,6 +38,8 @@ function Code({ children, className = '' }) {
 }
 
 export default function FontsPage() {
+  // Setup wizard: every visit starts here, until a device has been picked.
+  const [wizardOpen, setWizardOpen] = useState(true)
   const [prebuiltFonts, setPrebuiltFonts] = useState(null)
   const [prebuiltError, setPrebuiltError] = useState('')
   const [prebuiltDownloading, setPrebuiltDownloading] = useState(null)
@@ -421,6 +424,9 @@ export default function FontsPage() {
   // -- render ---------------------------------------------------------------
   return (
     <Layout>
+      <FontWizard open={wizardOpen} onClose={() => setWizardOpen(false)} />
+      {/* Hidden, not unmounted, so the builder keeps its state behind the wizard. */}
+      <div hidden={wizardOpen}>
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="relative mx-auto max-w-5xl px-6 pt-16 pb-8 sm:pt-20 sm:pb-10">
@@ -432,6 +438,13 @@ export default function FontsPage() {
             Download a ready-made font family or convert your own TrueType or OpenType fonts to
             CrossPoint&rsquo;s <Code className="text-sm">.cpfont</Code> format.
           </p>
+          <button
+            type="button"
+            onClick={() => setWizardOpen(true)}
+            className="mt-4 text-sm font-medium text-brand-600 hover:text-brand-700"
+          >
+            Not sure which fonts your device needs? Open the setup guide &rarr;
+          </button>
         </div>
       </section>
 
@@ -1130,6 +1143,7 @@ export default function FontsPage() {
         </div>
       </section>
       )}
+      </div>
     </Layout>
   )
 }

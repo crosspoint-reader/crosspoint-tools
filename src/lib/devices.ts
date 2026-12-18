@@ -19,3 +19,8 @@ export const DEVICES = [
   { id: 'ws397', name: 'Waveshare ePaper 3.97', width: 480, height: 800, board: 'ws397' },
   { id: 'onepage', name: 'OnePage Reader', width: 480, height: 800, board: 'onepage' },
 ]
+
+// Devices without PSRAM (ESP32-C3). They can't rasterise TrueType on device, so
+// they use pre-built .cpfont files; every other device loads raw TTFs.
+// Kept out of DEVICES so the /api/devices payload stays unchanged.
+export const NO_PSRAM_DEVICE_IDS = new Set(['x4', 'x3'])
