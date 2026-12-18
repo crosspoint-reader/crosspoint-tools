@@ -4108,6 +4108,7 @@ const ASSET_SUFFIX_DEVICES: Record<string, string[]> = {
   sticky: ['sticky'],
   papermono: ['papermono'],
   metalio_eink4: ['metalio'],
+  metalio_eink4_plus: ['metalio_plus'],
   eego_a4: ['eego_a4'],
   picco: ['picco'],
   ws397: ['ws397'],

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import {
   CROSSPOINT_PARTITION_TABLE,
   CrossPointFlasher,
+  METALIO_PLUS_PARTITION_TABLE,
   X4_PRO_PARTITION_TABLE,
   buildPartitionTableBinary,
   mergedImageWriteRanges,
@@ -38,6 +39,16 @@ test('X4 Pro factory OTA slots fit the current stock image', () => {
 
   assert.equal(otaSlots.length, 2)
   for (const slot of otaSlots) assert.ok(slot.size >= stockFirmwareSize)
+})
+
+test('Metalio Plus layout matches the CrossPoint metalio_eink4_plus build', () => {
+  const binary = buildPartitionTableBinary(METALIO_PLUS_PARTITION_TABLE)
+  assert.deepEqual(parsePartitionTable(binary), METALIO_PLUS_PARTITION_TABLE)
+  // Checksum row of the partitions.bin PlatformIO builds from partitions_metalio_eink4_plus.csv.
+  assert.equal(
+    Buffer.from(binary.subarray(0xc0, 0xe0)).toString('hex'),
+    'ebebffffffffffffffffffffffffffff298d50d042b7ca2ec37b17926846ad57'
+  )
 })
 
 // Otadata with one entry (sector 0) holding `seq`; CRC32-LE of the seq bytes.

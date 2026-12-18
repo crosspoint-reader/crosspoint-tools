@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import {
   CrossPointFlasher,
   CROSSPOINT_PARTITION_TABLE,
+  METALIO_PLUS_PARTITION_TABLE,
   fetchReleaseFirmware,
   fetchReleaseMeta,
   fetchEarlyAccessFirmware,
@@ -216,6 +217,7 @@ const DEBUG_REPAIR_MODELS = new Set(['x3', 'x4', 'x4pro'])
 //
 // bootloaderOffset: where the chip's ROM loads the 2nd-stage bootloader —
 // 0x0 on the S3 devices, 0x1000 on the M5Paper's classic ESP32.
+// table: the env's partition layout, when it is not CROSSPOINT_PARTITION_TABLE.
 // baudrate: real wire speed through a USB-UART bridge; native USB (S3)
 // ignores it. The M5Paper's CP2104 bridge drops out at 921600 on macOS, so
 // it stays a tier lower.
@@ -289,6 +291,7 @@ export const DEVICE_INSTALLS = {
     // build as the app or the panel stream runs ~170x slower.
     bootloader: '/firmware/metalio_plus-bootloader.bin',
     bootloaderOffset: 0x2000,
+    table: METALIO_PLUS_PARTITION_TABLE,
     baudrate: 921600,
     after: 'Press the power button to boot the device.',
   },
@@ -984,7 +987,7 @@ export default function FlashTools() {
       if (fullImage) {
         await flasher.flashMergedImage(firmware, flashCallbacks)
       } else {
-        await flasher.repairBootRegion(CROSSPOINT_PARTITION_TABLE, {
+        await flasher.repairBootRegion(install.table || CROSSPOINT_PARTITION_TABLE, {
           ...bootAssets,
           bootloaderOffset: install.bootloaderOffset,
           firmwareData: firmware,

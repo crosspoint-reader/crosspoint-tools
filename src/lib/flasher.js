@@ -275,6 +275,17 @@ export const CROSSPOINT_PARTITION_TABLE = [
   { type: 'data-coredump', offset: 0xff0000, size: 0x10000 },
 ];
 
+// CrossPoint's partitions_metalio_eink4_plus.csv: a 512 KB spiffs leaves two
+// 0x7b0000-byte app slots for the larger ESP32-S31 image.
+export const METALIO_PLUS_PARTITION_TABLE = [
+  { type: 'data-nvs', offset: 0x9000, size: 0x5000 },
+  { type: 'data-ota', offset: 0xe000, size: 0x2000 },
+  { type: 'app-ota_0', offset: 0x10000, size: 0x7b0000 },
+  { type: 'app-ota_1', offset: 0x7c0000, size: 0x7b0000 },
+  { type: 'data-spiffs', offset: 0xf70000, size: 0x80000 },
+  { type: 'data-coredump', offset: 0xff0000, size: 0x10000 },
+];
+
 export const CROSSPOINT_KO_PARTITION_TABLE = [
   { type: 'data-nvs', offset: 0x9000, size: 0x5000 },
   { type: 'data-ota', offset: 0xe000, size: 0x2000 },
