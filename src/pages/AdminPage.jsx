@@ -1456,6 +1456,8 @@ const RC_DEVICE_LABELS = {
   metalio: 'Metalio E-INK4',
   eego_a4: 'EEGO A4',
   picco: 'BOOX Picco',
+  ws397: 'Waveshare 3.97',
+  onepage: 'OnePage',
 }
 
 function RcChannelCard({ secret, log }) {
@@ -2415,6 +2417,28 @@ export default function AdminPage() {
               uploadUrl="/api/device-build/picco/upload"
               baseUrl="/api/device-build/picco"
               description="Upload the BOOX Picco app image (not a merged image) offered in the homepage web flasher. Flashes the app partition only; bootloader and partition table are never written. Each upload is added alongside the existing builds."
+            />
+            <DeviceBuildCard
+              secret={secret}
+              log={log}
+              label="Waveshare ePaper 3.97"
+              namePlaceholder="Build name (e.g. Waveshare 3.97 Beta v1)"
+              infoUrl="/api/device-build/ws397/info"
+              uploadUrl="/api/device-build/ws397/upload"
+              baseUrl="/api/device-build/ws397"
+              fullImageOption
+              description="Upload the Waveshare ESP32-S3-ePaper-3.97 build offered in the homepage web flasher. Each upload is added alongside the existing builds."
+            />
+            <DeviceBuildCard
+              secret={secret}
+              log={log}
+              label="OnePage Reader"
+              namePlaceholder="Build name (e.g. OnePage Beta v1)"
+              infoUrl="/api/device-build/onepage/info"
+              uploadUrl="/api/device-build/onepage/upload"
+              baseUrl="/api/device-build/onepage"
+              fullImageOption
+              description="Upload the OnePage Reader (ESP32-C61) build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
             <IssueSubmissionsCard secret={secret} log={log} />
             <LogCard entries={entries} />

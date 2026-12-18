@@ -704,7 +704,7 @@ async function handleBuildSummary(
 // Devices with their own nightly PlatformIO env (`<device>-gh_release`
 // upstream). The shared `gh_release` image covers x3/x4 and stays at the
 // legacy `builds/latest/firmware.bin` key; these get a per-device suffix.
-const NIGHTLY_DEVICE_BUILDS = new Set(['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco']);
+const NIGHTLY_DEVICE_BUILDS = new Set(['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage']);
 
 function nightlyR2Key(device: string | null, prefix = 'builds/latest'): string {
   return device && NIGHTLY_DEVICE_BUILDS.has(device)
@@ -864,7 +864,7 @@ async function handleBuildUpload(
     return json({ error: 'Unauthorized' }, 401, headers);
   }
 
-  // Per-device nightly uploads (?device=x4pro|x4c|sticky|papermono|metalio|eego_a4|picco) land next to
+  // Per-device nightly uploads (?device=x4pro|x4c|sticky|papermono|metalio|eego_a4|picco|ws397|onepage) land next to
   // the shared image under a device-suffixed key. No device param = the
   // legacy shared x3/x4 image.
   const device = url.searchParams.get('device');
@@ -3663,7 +3663,7 @@ interface DeviceBuildConfig {
   defaultName: string;
   filename: string;
   label: string;
-  statusDevice: 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco';
+  statusDevice: 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco' | 'ws397' | 'onepage';
 }
 
 const DEVICE_BUILDS: Record<string, DeviceBuildConfig> = {
@@ -3754,6 +3754,22 @@ const DEVICE_BUILDS: Record<string, DeviceBuildConfig> = {
     filename: 'picco-firmware.bin',
     label: 'BOOX Picco',
     statusDevice: 'picco',
+  },
+  ws397: {
+    r2Key: 'builds/ws397/firmware.bin',
+    metaKey: 'ws397-build',
+    defaultName: 'Waveshare ePaper 3.97 Beta',
+    filename: 'ws397-firmware.bin',
+    label: 'Waveshare ePaper 3.97',
+    statusDevice: 'ws397',
+  },
+  onepage: {
+    r2Key: 'builds/onepage/firmware.bin',
+    metaKey: 'onepage-build',
+    defaultName: 'OnePage Reader Beta',
+    filename: 'onepage-firmware.bin',
+    label: 'OnePage Reader',
+    statusDevice: 'onepage',
   },
 };
 
@@ -4094,6 +4110,8 @@ const ASSET_SUFFIX_DEVICES: Record<string, string[]> = {
   metalio_eink4: ['metalio'],
   eego_a4: ['eego_a4'],
   picco: ['picco'],
+  ws397: ['ws397'],
+  onepage: ['onepage'],
 };
 
 // Maps a release/prerelease asset filename to the flasher device ids it

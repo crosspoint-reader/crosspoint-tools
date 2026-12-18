@@ -11,7 +11,7 @@ export type BetaNotification = {
   build: BetaBuild;
 };
 
-export type DeviceBuildStatusDevice = 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco';
+export type DeviceBuildStatusDevice = 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco' | 'ws397' | 'onepage';
 
 export type PublishedBuildStatus = {
   name: string;
@@ -237,6 +237,18 @@ function deviceBuildTargets(env: Env): Record<DeviceBuildStatusDevice, Component
       name: 'Beta',
       groupId: env.INSTATUS_PICCO_GROUP_ID,
       componentId: env.INSTATUS_PICCO_BETA_COMPONENT_ID,
+      order: 0,
+    },
+    ws397: {
+      name: 'Beta',
+      groupId: env.INSTATUS_WS397_GROUP_ID,
+      componentId: env.INSTATUS_WS397_BETA_COMPONENT_ID,
+      order: 0,
+    },
+    onepage: {
+      name: 'Beta',
+      groupId: env.INSTATUS_ONEPAGE_GROUP_ID,
+      componentId: env.INSTATUS_ONEPAGE_BETA_COMPONENT_ID,
       order: 0,
     },
   };
@@ -711,6 +723,8 @@ const DEVICE_BUILD_LABELS: Record<DeviceBuildStatusDevice, string> = {
   metalio_plus: 'Metalio E-INK4 Plus',
   eego_a4: 'EEGO A4',
   picco: 'BOOX Picco',
+  ws397: 'Waveshare ePaper 3.97',
+  onepage: 'OnePage Reader',
 };
 
 function pendingDeviceNotificationKey(device: DeviceBuildStatusDevice): string {

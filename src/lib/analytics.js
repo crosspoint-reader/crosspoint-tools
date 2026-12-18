@@ -9,6 +9,8 @@ const DEVICE_LABELS = {
   metalio_plus: 'Metalio E-INK4 Plus',
   eego_a4: 'EEGO Reader A4',
   picco: 'BOOX Picco',
+  ws397: 'Waveshare ePaper 3.97',
+  onepage: 'OnePage Reader',
 }
 
 function cleanLabel(value) {

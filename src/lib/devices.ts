@@ -16,4 +16,6 @@ export const DEVICES = [
   { id: 'metalio_plus', name: 'Metalio E-INK4 Plus', width: 684, height: 1216, board: 'metalio_eink4_plus' },
   { id: 'eego_a4', name: 'EEGO Reader A4', width: 552, height: 768, board: 'eego_a4' },
   { id: 'picco', name: 'BOOX Picco', width: 480, height: 800, board: 'picco' },
+  { id: 'ws397', name: 'Waveshare ePaper 3.97', width: 480, height: 800, board: 'ws397' },
+  { id: 'onepage', name: 'OnePage Reader', width: 480, height: 800, board: 'onepage' },
 ]

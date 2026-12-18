@@ -176,6 +176,8 @@ const BRANDS = [
   { id: 'cloudzao', name: 'Metalio', logo: '/brands/cloudzao.png', models: ['metalio', 'metalio_plus'] },
   { id: 'eego', name: 'EEGO', logo: '/brands/eego.png', logoClass: 'h-7', models: ['eego_a4'] },
   { id: 'boox', name: 'BOOX', logo: '/brands/boox.svg', logoClass: 'h-5', models: ['picco'] },
+  { id: 'waveshare', name: 'Waveshare', logo: '/brands/waveshare.png', models: ['ws397'] },
+  { id: 'onepage', name: 'OnePage', logo: '/brands/onepage-icon.png', models: ['onepage'] },
 ]
 const brandOf = (modelId) => BRANDS.find((b) => b.models.includes(modelId))
 
@@ -198,6 +200,8 @@ const MODEL_CHIPS = {
   metalio_plus: 'ESP32-S31',
   eego_a4: 'ESP32-S3',
   picco: 'ESP32-S3',
+  ws397: 'ESP32-S3',
+  onepage: 'ESP32-C61',
 }
 
 // The debug repair flow has known bootloader and partition layouts for these
@@ -297,6 +301,27 @@ export const DEVICE_INSTALLS = {
     baudrate: 921600,
     resetAfterReconnect: true,
     after: 'Press the power button to boot the device.',
+  },
+  ws397: {
+    name: 'Waveshare ePaper 3.97',
+    // ESP32-S3-WROOM-1-N16R8, esp32-s3-devkitc1-n16r8 board, dio_opi core,
+    // base 16MB layout. The ws397-gh_release env (2.1.0, platform 55.03.311)
+    // builds a bootloader byte-identical to metalio-bootloader.bin.
+    bootloader: '/firmware/metalio-bootloader.bin',
+    bootloaderOffset: 0x0,
+    baudrate: 921600,
+    resetAfterReconnect: true,
+    after: 'Press the power button to boot the device.',
+  },
+  onepage: {
+    name: 'OnePage Reader',
+    // ESP32-C61: ROM loads the bootloader at 0x0. Built from the CrossPoint
+    // onepage-gh_release env (DIO/16MB/80m); the env uses the base 16MB
+    // layout, so the client-generated partition table matches.
+    bootloader: '/firmware/onepage-bootloader.bin',
+    bootloaderOffset: 0x0,
+    baudrate: 921600,
+    after: 'Press the power button on the side to boot the device.',
   },
 }
 

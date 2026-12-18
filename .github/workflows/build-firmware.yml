@@ -109,7 +109,7 @@ jobs:
         if: steps.check.outputs.skip == 'false'
         run: uv pip install --system -U https://github.com/pioarduino/platformio-core/archive/refs/tags/v6.1.19.zip
 
-      # Eight envs build in this job now (shared + sticky + x4pro + x4c + papermono + metalio_eink4 + eego_a4 + picco);
+      # Ten envs build in this job now (shared + sticky + x4pro + x4c + papermono + metalio_eink4 + eego_a4 + picco + ws397 + onepage);
       # cache the toolchains/frameworks like the upstream release workflow does.
       - name: Cache PlatformIO packages
         if: steps.check.outputs.skip == 'false'
@@ -142,10 +142,10 @@ jobs:
 
       # Every device family with its own release env gets a nightly. The
       # shared gh_release image covers X3/X4; the device-suffixed envs match
-      # the upstream release workflow (sticky/x4pro/x4c/papermono/metalio_eink4/eego_a4/picco).
+      # the upstream release workflow (sticky/x4pro/x4c/papermono/metalio_eink4/eego_a4/picco/ws397/onepage).
       - name: Build CrossPoint
         if: steps.check.outputs.skip == 'false'
-        run: pio run -e gh_release -e sticky-gh_release -e x4pro-gh_release -e x4c-gh_release -e papermono-gh_release -e metalio_eink4-gh_release -e eego_a4-gh_release -e picco-gh_release -j1
+        run: pio run -e gh_release -e sticky-gh_release -e x4pro-gh_release -e x4c-gh_release -e papermono-gh_release -e metalio_eink4-gh_release -e eego_a4-gh_release -e picco-gh_release -e ws397-gh_release -e onepage-gh_release -j1
 
       - name: Get version and changelog
         if: steps.check.outputs.skip == 'false'
@@ -175,7 +175,7 @@ jobs:
             --data-binary @".pio/build/gh_release/firmware.bin"
 
           # Site device id differs from the PlatformIO env name for metalio.
-          for device in sticky x4pro x4c papermono metalio eego_a4 picco; do
+          for device in sticky x4pro x4c papermono metalio eego_a4 picco ws397 onepage; do
             env="${device}"; [ "$device" = metalio ] && env=metalio_eink4
             curl -sf -X PUT "${WEBHOOK_BASE_URL}/api/build/upload?device=${device}" \
               -H "Authorization: Bearer ${{ secrets.WEBHOOK_SECRET }}" \
@@ -205,7 +205,7 @@ jobs:
             --arg version "$VERSION" \
             --argjson firmwareSize "$SIZE" \
             --argjson changelog "$CHANGELOG" \
-            --argjson devices '["x3","x4","sticky","x4pro","x4c","papermono","metalio","eego_a4","picco"]' \
+            --argjson devices '["x3","x4","sticky","x4pro","x4c","papermono","metalio","eego_a4","picco","ws397","onepage"]' \
             '{status:$status, commit:$commit, commitShort:$commitShort, commitMessage:$commitMessage, version:$version, firmwareSize:$firmwareSize, changelog:$changelog, devices:$devices, error:null, buildLog:null}' \
           | curl -s -X POST "${WEBHOOK_BASE_URL}/api/build/status" \
               -H "Authorization: Bearer ${{ secrets.WEBHOOK_SECRET }}" \
