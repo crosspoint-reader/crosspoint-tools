@@ -287,15 +287,6 @@ async function handleApi(
       case '/api/recovery/escape-hatch-x4c/firmware':
         return handleEscapeHatchX4CFirmware(env, corsHeaders);
 
-      case '/api/firmware/stock':
-        return handleStockFirmware(url, env, corsHeaders);
-
-      case '/api/firmware/stock/info':
-        return handleStockFirmwareInfo(url, corsHeaders);
-
-      case '/api/firmware/stock/cache':
-        return handleStockFirmwareCache(request, url, env, corsHeaders);
-
       case '/api/auth/magic-link':
         return handleMagicLink(request, corsHeaders);
 
@@ -1086,266 +1077,9 @@ function handleEscapeHatchX4CFirmware(
   return serveEscapeHatch(env, headers, ESCAPE_HATCH_X4C_R2_KEY);
 }
 
-// --- Stock Firmware (Official Xteink) ---
-
-const STOCK_CHECK_URLS: Record<string, Record<string, string>> = {
-  x4: {
-    ch: 'https://api-prod.xteink.cn/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3&device_id=12345&lng=en',
-    en: 'https://api-prod.xteink.cc/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3&device_id=12345&lng=en',
-  },
-  x3: {
-    ch: 'https://api-prod.xteink.cn/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3_X3&device_id=12345&lng=en',
-    en: 'https://api-prod.xteink.cc/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3_X3&device_id=12345&lng=en',
-  },
-  // X4 Pro: needs the panel-suffixed device_type (`_SSD1677`) in the query or
-  // the endpoint reports "No update available". current_version=V0.0.1 forces
-  // the latest build to be offered. The response is `ota_format: encrypted_v1`
-  // (a `.xota`), which handleStockFirmware decrypts in-worker (see decryptXota).
-  x4pro: {
-    en: 'https://api-prod.xteink.cc/api/v1/check-update?current_version=V0.0.1&device_type=ESP32S3_X4_TL_SSD1677&device_id=12345&lng=en&ota_type=1',
-  },
-  // X4C: same encrypted-`.xota` scheme as the X4 Pro, decrypted by
-  // the same firmware-embedded AES key (see decryptXota). Also needs the
-  // panel-suffixed device_type (`_SSD1677`) or the endpoint reports "No update
-  // available"; current_version=V0.0.1 forces the latest build to be offered.
-  x4c: {
-    en: 'https://api-prod.xteink.cc/api/v1/check-update?current_version=V0.0.1&device_type=ESP32S3_X4_CLA_SSD1677&device_id=12345&lng=en&ota_type=1',
-  },
-};
-
-// Firmware-embedded AES-128 key for the X4 Pro `.xota` (recovered by RE; see
-// unlocker-tool/X4PRO-API-REFERENCE.md). Same key decrypts every X4 Pro build
-// until Xteink rotates the DROM key table.
-const X4PRO_OTA_KEY_HEX = '4f2791b80dd75a6aef0d728a39a8c05e';
-// Bytes of AES-128-CTR-encrypted metadata between the IV and the body.
-const X4PRO_META_LEN = 182;
-
-// Decrypt an X4 Pro `encrypted_v1` `.xota` to the plain ESP-IDF app image.
-// Layout: `XOTA`(4) + IV[4:20] + one continuous AES-128-CTR stream over
-// [20:] = metadata(182B) then body. Returns the body (the flashable image).
-async function decryptXota(xota: ArrayBuffer): Promise<Uint8Array> {
-  const buf = new Uint8Array(xota);
-  if (buf.byteLength < 202 || String.fromCharCode(buf[0], buf[1], buf[2], buf[3]) !== 'XOTA') {
-    throw new Error('not a valid .xota (missing XOTA magic)');
-  }
-  const iv = buf.slice(4, 20);
-  const key = await crypto.subtle.importKey(
-    'raw',
-    hexToBytes(X4PRO_OTA_KEY_HEX),
-    { name: 'AES-CTR' },
-    false,
-    ['decrypt']
-  );
-  const whole = new Uint8Array(
-    await crypto.subtle.decrypt({ name: 'AES-CTR', counter: iv, length: 64 }, key, buf.slice(20))
-  );
-  return whole.slice(X4PRO_META_LEN);
-}
-
-function hexToBytes(hex: string): Uint8Array {
-  const out = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-  return out;
-}
-
 async function sha256Hex(data: BufferSource): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-// Pinned stock firmware, now used only as a FALLBACK. handleStockFirmware
-// fetches the X4 Pro build live from Xteink and decrypts the `.xota` in-worker
-// (see decryptXota), so this asset is served only when upstream is unreachable
-// or a key rotation breaks decryption. Keep it as a known-good last resort;
-// bump the version when you refresh the bundled bin.
-const STATIC_STOCK: Record<string, Record<string, { assetPath: string; version: string }>> = {
-  x4pro: {
-    en: { assetPath: '/firmware/x4pro-stock-en.bin', version: 'V7.0.8' },
-  },
-};
-
-type StockData = {
-  version: string;
-  download_url: string;
-  ota_format?: string;   // 'encrypted_v1' for the X4 Pro
-  plain_sha256?: string; // sha256 of the DECRYPTED image (verify after decrypt)
-};
-
-type StockFetchResult =
-  | { ok: true; data: StockData }
-  | { ok: false; reason: 'unknown_model' | 'upstream_unreachable' };
-
-async function fetchStockFirmwareInfo(model: string, lang: string): Promise<StockFetchResult> {
-  const checkUrl = STOCK_CHECK_URLS[model]?.[lang];
-  if (!checkUrl) return { ok: false, reason: 'unknown_model' };
-
-  try {
-    const res = await fetch(checkUrl, { signal: AbortSignal.timeout(15000) });
-    if (res.ok) {
-      const body = await res.json() as { data?: StockData };
-      if (body.data?.download_url) return { ok: true, data: body.data };
-    }
-  } catch { /* fall through */ }
-
-  return { ok: false, reason: 'upstream_unreachable' };
-}
-
-async function handleStockFirmwareInfo(
-  url: URL,
-  headers: Record<string, string>
-): Promise<Response> {
-  const model = url.searchParams.get('model') || 'x4';
-  const lang = url.searchParams.get('lang') || 'en';
-
-  const result = await fetchStockFirmwareInfo(model, lang);
-  if (!result.ok) {
-    // Upstream unreachable — fall back to the pinned build's version so the UI
-    // still shows something rather than an error.
-    const pinned = STATIC_STOCK[model]?.[lang];
-    if (pinned) {
-      return json({ version: pinned.version, downloadUrl: null, model, lang }, 200, headers);
-    }
-    if (result.reason === 'unknown_model') {
-      return json({ error: 'Invalid model or language' }, 400, headers);
-    }
-    return json({ error: 'Upstream firmware API unreachable' }, 502, headers);
-  }
-
-  return json({ version: result.data.version, downloadUrl: result.data.download_url, model, lang }, 200, headers);
-}
-
-async function handleStockFirmwareCache(
-  request: Request,
-  url: URL,
-  env: Env,
-  headers: Record<string, string>
-): Promise<Response> {
-  if (request.method !== 'PUT') {
-    return json({ error: 'Method not allowed' }, 405, headers);
-  }
-
-  if (!isAuthorizedWebhookRequest(request, env)) {
-    return json({ error: 'Unauthorized' }, 401, headers);
-  }
-
-  const model = url.searchParams.get('model');
-  const lang = url.searchParams.get('lang');
-  const version = request.headers.get('X-Firmware-Version') || '';
-  if (!model || !lang) {
-    return json({ error: 'model and lang required' }, 400, headers);
-  }
-
-  const data = await request.arrayBuffer();
-  const r2Key = `stock/${model}-${lang}-${version}.bin`;
-
-  await env.FIRMWARE_BUCKET.put(r2Key, data, {
-    customMetadata: { model, lang, version, cachedAt: new Date().toISOString() },
-  });
-
-  // Update the R2 key mapping in KV so the worker knows the latest cached key
-  await env.BUILD_META.put(`stock-${model}-${lang}`, JSON.stringify({ r2Key, version }));
-
-  return json({ ok: true, r2Key, version, size: data.byteLength }, 200, headers);
-}
-
-async function handleStockFirmware(
-  url: URL,
-  env: Env,
-  headers: Record<string, string>
-): Promise<Response> {
-  const model = url.searchParams.get('model') || 'x4';
-  const lang = url.searchParams.get('lang') || 'en';
-
-  // Pinned fallback (kept so the site never breaks if upstream is down or a key
-  // rotation breaks decryption). Not the primary path anymore.
-  const servePinned = async (): Promise<Response | null> => {
-    const pinned = STATIC_STOCK[model]?.[lang];
-    if (!pinned) return null;
-    const assetRes = await env.ASSETS.fetch(new URL(pinned.assetPath, url.origin));
-    if (!assetRes.ok) return null;
-    return new Response(assetRes.body, {
-      headers: {
-        ...headers,
-        'Content-Type': 'application/octet-stream',
-        'Content-Disposition': `attachment; filename="${model}-${lang}-firmware.bin"`,
-        'X-Firmware-Version': pinned.version,
-      },
-    });
-  };
-
-  // Live upstream version first so the advertised version and served bytes
-  // never diverge.
-  const result = await fetchStockFirmwareInfo(model, lang);
-  if (!result.ok) {
-    const fallback = await servePinned();
-    if (fallback) return fallback;
-    if (result.reason === 'unknown_model') {
-      return json({ error: 'Invalid model or language' }, 400, headers);
-    }
-    return json({ error: 'Upstream firmware API unreachable' }, 502, headers);
-  }
-
-  const version = result.data.version;
-  const serveBytes = (bytes: BodyInit) =>
-    new Response(bytes, {
-      headers: {
-        ...headers,
-        'Content-Type': 'application/octet-stream',
-        'Content-Disposition': `attachment; filename="${model}-${lang}-firmware.bin"`,
-        'X-Firmware-Version': version,
-      },
-    });
-
-  // R2 cache: for x4/x3 populated by the nightly job; for the X4 Pro populated
-  // below with the DECRYPTED bytes. Serve only when it matches the live version.
-  const cachedRaw = await env.BUILD_META.get(`stock-${model}-${lang}`);
-  if (cachedRaw) {
-    const cached = JSON.parse(cachedRaw) as { r2Key: string; version: string };
-    if (cached.version === version) {
-      const object = await env.FIRMWARE_BUCKET.get(cached.r2Key);
-      if (object) return serveBytes(object.body);
-    }
-  }
-
-  const fwRes = await fetch(result.data.download_url);
-  if (!fwRes.ok) {
-    const fallback = await servePinned();
-    if (fallback) return fallback;
-    return json({ error: 'Failed to download stock firmware' }, 502, headers);
-  }
-
-  // X4 Pro ships an encrypted `.xota`; decrypt in-worker, verify against the
-  // published plain_sha256, then cache + serve the plain image. Other models
-  // stream the plain download straight through (unchanged behavior).
-  if (result.data.ota_format === 'encrypted_v1') {
-    let plain: Uint8Array;
-    try {
-      plain = await decryptXota(await fwRes.arrayBuffer());
-    } catch {
-      const fallback = await servePinned();
-      if (fallback) return fallback;
-      return json({ error: 'Failed to decrypt stock firmware' }, 502, headers);
-    }
-    if (result.data.plain_sha256) {
-      const got = await sha256Hex(plain);
-      if (got !== result.data.plain_sha256.toLowerCase()) {
-        // Hash mismatch — likely a key rotation with a new build. Don't serve
-        // mismatched bytes; fall back to the pinned image.
-        const fallback = await servePinned();
-        if (fallback) return fallback;
-        return json({ error: 'Decrypted firmware failed hash verification' }, 502, headers);
-      }
-    }
-    // Cache the decrypted image so we only fetch + decrypt once per version.
-    const r2Key = `stock/${model}-${lang}-${version}.bin`;
-    await env.FIRMWARE_BUCKET.put(r2Key, plain, {
-      customMetadata: { model, lang, version, cachedAt: new Date().toISOString() },
-    });
-    await env.BUILD_META.put(`stock-${model}-${lang}`, JSON.stringify({ r2Key, version }));
-    return serveBytes(plain);
-  }
-
-  return serveBytes(fwRes.body!);
 }
 
 // --- Insider Access Gate ---
@@ -1677,10 +1411,9 @@ const STATS_TTL = 6 * 60 * 60; // 6 hours
 // Lifetime count of web-flasher flashes that GitHub's release download_count
 // never sees: nightly, beta, RC, device builds, and custom .bins all stream
 // from R2 or per-release assets. Stable flashes are excluded (the worker
-// proxies them from the GitHub asset, so GitHub already counts them) and so
-// are stock flashes (flashing stock is leaving CrossPoint, not running it).
+// proxies them from the GitHub asset, so GitHub already counts them).
 const WEB_FLASH_COUNT_KEY = 'web-flash-count';
-const UNCOUNTED_FLASH_CHANNELS = new Set(['stable', 'stock-en', 'stock-ch']);
+const UNCOUNTED_FLASH_CHANNELS = new Set(['stable']);
 
 async function getWebFlashCount(env: Env): Promise<number> {
   const raw = await env.BUILD_META.get(WEB_FLASH_COUNT_KEY);
@@ -2999,7 +2732,7 @@ async function handleBetaList(
 
 // --- Per-device firmware visibility (x3 / x4) ---
 //
-// The web flasher shows every release/nightly/stock button and every beta on
+// The web flasher shows every release/nightly button and every beta on
 // both Xteink models by default. The admin panel can hide individual options
 // per device: betas carry a `hiddenDevices` list on their own record, and the
 // fixed "official release" buttons are tracked in a single KV blob keyed by
@@ -3009,7 +2742,7 @@ const RELEASE_VISIBILITY_KEY = 'release-visibility';
 const FIRMWARE_DEVICES: FirmwareDevice[] = ['x3', 'x4'];
 // Keys for the fixed release buttons the flasher renders for x3/x4. Kept in
 // sync with the `action` ids used in FlashTools.jsx.
-const OFFICIAL_RELEASE_KEYS = ['crosspoint', 'nightly', 'stock-en', 'stock-ch'];
+const OFFICIAL_RELEASE_KEYS = ['crosspoint', 'nightly'];
 // Release visibility covers every flasher device (e.g. hiding stable so a
 // device's beta becomes the recommended build); betas stay x3/x4 only.
 const RELEASE_VISIBILITY_DEVICES: string[] = DEVICES.map((d) => d.id);
@@ -4702,17 +4435,8 @@ async function reconcileAllReleaseStatus(
   options: StatusReconcileOptions = {}
 ): Promise<{ stable: string | null; insider: string | null; betas: number; deviceBuilds: number }> {
   const deviceConfigs = Object.values(DEVICE_BUILDS);
-  const stockSources = [
-    { device: 'x3', lang: 'en', name: 'Stock English' },
-    { device: 'x3', lang: 'ch', name: 'Stock Chinese' },
-    { device: 'x4', lang: 'en', name: 'Stock English' },
-    { device: 'x4', lang: 'ch', name: 'Stock Chinese' },
-    { device: 'x4pro', lang: 'en', name: 'Stock English' },
-    { device: 'x4c', lang: 'en', name: 'Stock English' },
-  ] as const;
-  const [stableDevices, stockResults, stable, insider, betas, ...deviceBuilds] = await Promise.all([
+  const [stableDevices, stable, insider, betas, ...deviceBuilds] = await Promise.all([
     fetchStableAssetDevices(env),
-    Promise.all(stockSources.map(source => fetchStockFirmwareInfo(source.device, source.lang))),
     fetchStableForCatalog(env),
     fetchInsiderForCatalog(env),
     getBetaList(env),
@@ -4732,11 +4456,6 @@ async function reconcileAllReleaseStatus(
       fingerprint: primaryStable.firmware_sha256 || primaryStable.id,
       devices: stableDevices,
     } : null,
-    // An unreachable upstream leaves the component's last known version alone.
-    stock: stockSources.flatMap((source, index) => {
-      const result = stockResults[index];
-      return result.ok ? [{ device: source.device, name: source.name, version: result.data.version }] : [];
-    }),
     insider: insider ? {
       name: insider.name,
       version: insider.version,

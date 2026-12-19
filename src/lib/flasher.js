@@ -1232,18 +1232,6 @@ export async function fetchReleaseFirmware(model = 'x4') {
   return new Uint8Array(await res.arrayBuffer());
 }
 
-export async function fetchStockFirmware(model, lang) {
-  const res = await fetch(`/api/firmware/stock?model=${model}&lang=${lang}`);
-  if (!res.ok) throw new Error(`Failed to download stock firmware: ${res.status}`);
-  return { data: new Uint8Array(await res.arrayBuffer()), version: res.headers.get('X-Firmware-Version') || '' };
-}
-
-export async function fetchStockFirmwareInfo(model, lang) {
-  const res = await fetch(`/api/firmware/stock/info?model=${model}&lang=${lang}`);
-  if (!res.ok) return null;
-  return res.json();
-}
-
 export async function fetchBuildMeta() {
   const res = await fetch('/api/build/latest');
   if (!res.ok) return null;
@@ -1300,8 +1288,8 @@ export async function fetchBetaBuilds() {
   return data.builds || [];
 }
 
-// Per-device visibility for the fixed release buttons (crosspoint, nightly,
-// stock-en, stock-ch) plus the admin-picked recommended beta per device.
+// Per-device visibility for the fixed release buttons (crosspoint, nightly)
+// plus the admin-picked recommended beta per device.
 // Returns { hidden: { [key]: [deviceId, ...] }, recommended: { [deviceId]: fwId } }.
 // Falls back to "nothing hidden" so a fetch failure never blanks the flasher.
 export async function fetchReleaseVisibility() {

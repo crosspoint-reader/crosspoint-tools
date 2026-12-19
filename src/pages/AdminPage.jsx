@@ -89,13 +89,10 @@ const FIRMWARE_DEVICES = [
 const ALL_FLASHER_DEVICES = DEVICES.map((d) => ({ id: d.id, label: d.name }))
 
 // The fixed release buttons the flasher renders. Keys match the `action` ids
-// in FlashTools.jsx and OFFICIAL_RELEASE_KEYS in the worker. Stock firmware
-// only exists for x3/x4, so those rows keep the default device pair.
+// in FlashTools.jsx and OFFICIAL_RELEASE_KEYS in the worker.
 const OFFICIAL_RELEASES = [
   { key: 'crosspoint', label: 'CrossPoint', sub: 'Community · stable release', devices: ALL_FLASHER_DEVICES },
   { key: 'nightly', label: 'CrossPoint Nightly', sub: 'Insider', devices: ALL_FLASHER_DEVICES },
-  { key: 'stock-en', label: 'Stock English', sub: 'XTEINK Factory' },
-  { key: 'stock-ch', label: 'Stock Chinese', sub: 'XTEINK Factory' },
 ]
 
 // Checkbox pair ("Show on X3 / X4") driven by a hiddenDevices list. Both
@@ -1609,7 +1606,7 @@ function RcChannelCard({ secret, log }) {
 
 // --- Official release visibility -----------------------------------------------
 // Per-device show/hide for the fixed release buttons the flasher renders.
-// Stable and nightly cover every device; stock covers X3 / X4. Betas are
+// Stable and nightly cover every device. Betas are
 // controlled individually in the Beta Testing card above.
 
 // Betas a device's flasher can offer, newest first, as { id, label } where id
