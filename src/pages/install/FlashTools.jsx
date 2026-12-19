@@ -1172,7 +1172,7 @@ export default function FlashTools() {
                         )}
                         <ul
                           role="list"
-                          className="mt-3 max-h-64 divide-y divide-stone-950/5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                          className="-mx-2 mt-3 max-h-64 divide-y divide-stone-950/5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                         >
                           {changelog.status === 'loaded' ? (
                             changelog.commits.map((c, i) => {
@@ -1180,10 +1180,45 @@ export default function FlashTools() {
                                 .split('\n')[0]
                                 .replace(/^(feat|fix|chore|refactor|docs|style|test|perf|ci|build|revert)(\(.+?\))?:\s*/i, '')
                               const cleanMsg = msg.charAt(0).toUpperCase() + msg.slice(1)
+                              // Squash merges end with "(#123)": the message links to the commit, the #123 to the PR.
+                              const prMatch = cleanMsg.match(/\s*\(#(\d+)\)\s*$/)
+                              const pr = prMatch?.[1]
+                              const text = prMatch ? cleanMsg.slice(0, prMatch.index) : cleanMsg
+                              const repoUrl = 'https://github.com/crosspoint-reader/crosspoint-reader'
+                              const linkClass =
+                                'rounded-sm hover:text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-500'
                               return (
-                                <li key={i} className="flex gap-3 py-2.5 text-sm">
+                                <li key={c.hash || i} className="flex gap-3 px-2 py-2.5 text-sm">
                                   <div className="min-w-0 flex-1">
-                                    <div className="text-stone-800">{cleanMsg}</div>
+                                    <div className="text-stone-800">
+                                      {c.hash ? (
+                                        <a
+                                          href={`${repoUrl}/commit/${c.hash}`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          title={`Open commit ${c.hashShort || c.hash.slice(0, 7)} on GitHub`}
+                                          className={linkClass}
+                                        >
+                                          {text}
+                                        </a>
+                                      ) : (
+                                        text
+                                      )}
+                                      {pr && (
+                                        <>
+                                          {' '}
+                                          <a
+                                            href={`${repoUrl}/pull/${pr}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            title={`Open PR #${pr} on GitHub`}
+                                            className={`text-stone-600 ${linkClass}`}
+                                          >
+                                            #{pr}
+                                          </a>
+                                        </>
+                                      )}
+                                    </div>
                                     <div className="mt-0.5 text-xs text-stone-600">{c.author}</div>
                                   </div>
                                   <span className="shrink-0 pt-0.5 text-xs text-stone-600 tabular-nums">
@@ -1193,9 +1228,9 @@ export default function FlashTools() {
                               )
                             })
                           ) : changelog.status === 'empty' ? (
-                            <li className="py-2.5 text-sm text-stone-600">No changelog available</li>
+                            <li className="px-2 py-2.5 text-sm text-stone-600">No changelog available</li>
                           ) : (
-                            <li className="py-2.5 text-sm text-stone-600">Loading...</li>
+                            <li className="px-2 py-2.5 text-sm text-stone-600">Loading...</li>
                           )}
                         </ul>
                       </div>
