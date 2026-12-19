@@ -7,8 +7,6 @@ import {
   fetchReleaseFirmware,
   fetchReleaseMeta,
   fetchEarlyAccessFirmware,
-  fetchStockFirmware,
-  fetchStockFirmwareInfo,
   fetchBuildMeta,
   fetchBetaBuilds,
   fetchBetaFirmware,
@@ -63,33 +61,6 @@ function StepBadge({ n, active }) {
     >
       {n}
     </span>
-  )
-}
-
-// Group factory firmware languages into one labeled control.
-function DropdownCard({ active, title, sub, subClass, value, options, onSelect }) {
-  return (
-    <div className={cardClass(active)}>
-      <div className="text-sm font-semibold text-stone-900">{title}</div>
-      <div className={`mt-0.5 font-mono text-xs ${subClass}`}>{sub}</div>
-      <div className="mt-2">
-        <select
-          aria-label={title}
-          value={value}
-          onChange={(e) => e.target.value && onSelect(e.target.value)}
-          className="w-full rounded-md border border-stone-300 bg-stone-50 py-1.5 pl-2 text-sm text-stone-700 focus:border-brand-500 focus:outline-none"
-        >
-          <option value="" disabled>
-            Select...
-          </option>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
   )
 }
 
@@ -186,12 +157,8 @@ const MODEL_CHIPS = {
   onepage: 'ESP32-C61',
 }
 
-// The debug repair flow has known bootloader and partition layouts for these
-// devices. A stock image that does not fit can be recovered there safely.
-const DEBUG_REPAIR_MODELS = new Set(['x3', 'x4', 'x4pro'])
-
 // Non-Xteink devices flash a single admin-uploaded build instead of the
-// release/nightly/stock catalog, and always through the full boot-region
+// release/nightly catalog, and always through the full boot-region
 // install (bootloader + partition table + otadata + firmware): their stock
 // bootloader/partition table can't boot a CrossPoint app from an OTA slot,
 // so the OTA-slot flow the Xteink devices use would brick-loop them.
@@ -324,13 +291,12 @@ const APP_ONLY_INSTALLS = {
 }
 
 // Xteink-class ESP32-S3 devices (X4 Pro, X4C). Both flash through the
-// normal OTA-slot flow, offer official stock firmware alongside the admin
-// build, and — unlike the C3 Xteinks — can't be rebooted over serial, so they
-// need the unplug/power-button restart flow after flashing.
+// normal OTA-slot flow and — unlike the C3 Xteinks — can't be rebooted over
+// serial, so they need the unplug/power-button restart flow after flashing.
 const XTEINK_PRO_MODELS = new Set(['x4pro', 'x4c'])
 
 // Models flashed from a single admin-uploaded build (/api/device-build/{id})
-// instead of the release/nightly/stock catalog. The DEVICE_INSTALLS subset
+// instead of the release/nightly catalog. The DEVICE_INSTALLS subset
 // needs the full boot-region install; the XTEINK_PRO_MODELS are Xteink-class
 // hardware and flash through the normal OTA-slot flow.
 const DEVICE_BUILD_MODELS = [
@@ -366,10 +332,6 @@ export default function FlashTools() {
 
   // Firmware version info (per selected device model)
   const [nightly, setNightly] = useState({ text: 'Loading...', enabled: false, version: null })
-  const [stock, setStock] = useState({
-    en: { text: 'Loading...', enabled: false },
-    ch: { text: 'Loading...', enabled: false },
-  })
 
   // Beta builds from /api (buttons inserted before "Custom .bin")
   const [betaBuilds, setBetaBuilds] = useState([])
@@ -516,24 +478,11 @@ export default function FlashTools() {
         .catch(() => {
           if (!cancelled) setNightly({ text: 'No build available', enabled: false, version: null })
         })
-      // The X4 Pro / X4C also offer official stock firmware alongside
-      // the admin-uploaded build; there is no Chinese variant.
-      if (XTEINK_PRO_MODELS.has(model)) {
-        setStock({ en: { text: 'Loading...', enabled: false }, ch: { text: 'Unavailable', enabled: false } })
-        fetchStockFirmwareInfo(model, 'en').catch(() => null).then((info) => {
-          if (cancelled) return
-          setStock((s) => ({
-            ...s,
-            en: info ? { text: info.version, enabled: true } : { text: 'Unavailable', enabled: false },
-          }))
-        })
-      }
       return () => {
         cancelled = true
       }
     }
     setNightly({ text: 'Loading...', enabled: false, version: null })
-    setStock({ en: { text: 'Loading...', enabled: false }, ch: { text: 'Loading...', enabled: false } })
     ;(async () => {
       const buildMeta = await fetchBuildMeta().catch(() => null)
       if (cancelled) return
@@ -545,15 +494,6 @@ export default function FlashTools() {
         })
       } else {
         setNightly({ text: 'No build available', enabled: false, version: null })
-      }
-
-      for (const lang of ['en', 'ch']) {
-        const info = await fetchStockFirmwareInfo(model, lang).catch(() => null)
-        if (cancelled) return
-        setStock((s) => ({
-          ...s,
-          [lang]: info ? { text: info.version, enabled: true } : { text: 'Unavailable', enabled: false },
-        }))
       }
     })()
     return () => {
@@ -640,10 +580,6 @@ export default function FlashTools() {
     if (action === 'rc') {
       return { device: model, channel: 'rc', version: rc.release?.version }
     }
-    if (action === 'stock-en' || action === 'stock-ch') {
-      const lang = action === 'stock-en' ? 'en' : 'ch'
-      return { device: model, channel: action, version: stock[lang].text }
-    }
     if (action.startsWith('device-')) {
       const build = deviceBuilds.find((b) => `device-${b.id}` === action)
       return { device: model, channel: 'beta', version: build?.name }
@@ -707,8 +643,6 @@ export default function FlashTools() {
       crosspoint: 'Flashing CrossPoint Firmware...',
       nightly: 'Flashing CrossPoint Nightly...',
       rc: `Flashing CrossPoint ${rc.release?.tag || ''} RC...`,
-      'stock-en': 'Flashing English Firmware...',
-      'stock-ch': 'Flashing Chinese Firmware...',
       custom: 'Flashing Custom Firmware...',
     }
     const activeBeta = action.startsWith('beta-')
@@ -724,8 +658,6 @@ export default function FlashTools() {
       crosspoint: 'Downloading firmware...',
       nightly: 'Downloading nightly build...',
       rc: 'Downloading release candidate...',
-      'stock-en': 'Downloading firmware...',
-      'stock-ch': 'Downloading firmware...',
     }
     const downloadMsg = action.startsWith('beta-') || action.startsWith('device-')
       ? 'Downloading beta firmware...'
@@ -765,10 +697,6 @@ export default function FlashTools() {
         firmware = await fetchEarlyAccessFirmware(model)
       } else if (action === 'rc') {
         firmware = await fetchRcFirmware(model)
-      } else if (action === 'stock-en') {
-        firmware = (await fetchStockFirmware(model, 'en')).data
-      } else if (action === 'stock-ch') {
-        firmware = (await fetchStockFirmware(model, 'ch')).data
       } else if (action === 'custom') {
         if (!customFile) throw new Error('No file selected')
         firmware = new Uint8Array(await customFile.arrayBuffer())
@@ -808,20 +736,7 @@ export default function FlashTools() {
       // A failed flash leaves the port open with esptool's read loop holding
       // it, so "Try again" would fail with "port is already open".
       try { await flasher?.disconnect(true) } catch {}
-      const stockPartitionMismatch =
-        (action === 'stock-en' || action === 'stock-ch') &&
-        /^Firmware too large: .* won't fit in app\d+ \(\d+ bytes\)\.$/.test(err.message || '') &&
-        DEBUG_REPAIR_MODELS.has(model)
-      setProgress((p) => ({
-        ...p,
-        status: {
-          kind: 'err',
-          text: err.message,
-          repairUrl: stockPartitionMismatch
-            ? `/debug?device=${encodeURIComponent(model)}&after=stock#repair`
-            : null,
-        },
-      }))
+      setProgress((p) => ({ ...p, status: { kind: 'err', text: err.message } }))
     }
 
     setRunning(false)
@@ -992,7 +907,7 @@ export default function FlashTools() {
 
   // Per-device visibility. Betas hide via their own hiddenDevices list (x3/x4);
   // the fixed release buttons hide via the release-visibility config keyed by
-  // action id (stable/nightly on any device, stock on x3/x4).
+  // action id (stable/nightly on any device).
   const visibleBetas = betaBuilds.filter((b) => !(b.hiddenDevices || []).includes(model))
   const isReleaseHidden = (key) => (releaseVisibility.hidden?.[key] || []).includes(model)
 
@@ -1012,8 +927,6 @@ export default function FlashTools() {
 
   const showNightly = !visibilityLoading && !isReleaseHidden('nightly') &&
     (!DEVICE_BUILD_MODELS.includes(model) || nightly.enabled)
-  const hasFactoryFirmware = XTEINK_PRO_MODELS.has(model) ||
-    (!DEVICE_BUILD_MODELS.includes(model) && (!isReleaseHidden('stock-en') || !isReleaseHidden('stock-ch')))
   const testBuilds = [
     showNightly && { id: 'nightly', title: 'CrossPoint Nightly', channel: 'Nightly', available: nightly.enabled },
     rcAsset && { id: 'rc', title: `CrossPoint ${rc.release.tag}`, channel: 'Release candidate', available: true },
@@ -1052,8 +965,6 @@ export default function FlashTools() {
   const offeredFw = [
     stableAvailable && 'crosspoint',
     ...testBuilds.map((b) => b.id),
-    (XTEINK_PRO_MODELS.has(model) || (!DEVICE_BUILD_MODELS.includes(model) && !isReleaseHidden('stock-en'))) && 'stock-en',
-    !DEVICE_BUILD_MODELS.includes(model) && !isReleaseHidden('stock-ch') && 'stock-ch',
     'custom',
   ].filter(Boolean)
   const offeredFwKey = offeredFw.join('|')
@@ -1144,10 +1055,10 @@ export default function FlashTools() {
                   <p className="text-sm/6 text-stone-600">A stable release is currently unavailable for this reader. Other available firmware is listed below.</p>
                 )}
               </div>
-              {(otherBuilds.length > 0 || hasFactoryFirmware) && (
+              {otherBuilds.length > 0 && (
                 <fieldset disabled={running} className="mt-5">
                   <legend className="text-sm font-medium text-stone-700">Other firmware</legend>
-                  <p className="mt-1 text-sm/6 text-stone-600">Try upcoming changes or restore your reader’s factory firmware.</p>
+                  <p className="mt-1 text-sm/6 text-stone-600">Try upcoming changes before they reach a stable release.</p>
                   <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {otherBuilds.map((build) => (
                       <button
@@ -1163,26 +1074,6 @@ export default function FlashTools() {
                         {!build.available && <span className="mt-1 block text-xs text-stone-600">{nightly.text === 'Loading...' ? 'Checking availability…' : 'Currently unavailable'}</span>}
                       </button>
                     ))}
-                  {XTEINK_PRO_MODELS.has(model) && (
-                    <button type="button" onClick={() => selectFw('stock-en')} aria-pressed={fw === 'stock-en'} className={cardClass(fw === 'stock-en')}>
-                      <span className="block text-sm font-semibold text-stone-900">XTEINK Factory Firmware</span>
-                      <span className="mt-1 block text-xs text-stone-600">Stock English</span>
-                    </button>
-                  )}
-                  {!DEVICE_BUILD_MODELS.includes(model) && (!isReleaseHidden('stock-en') || !isReleaseHidden('stock-ch')) && (
-                    <DropdownCard
-                      active={fw === 'stock-en' || fw === 'stock-ch'}
-                      title="XTEINK Factory Firmware"
-                      sub="Stock"
-                      subClass="text-stone-600"
-                      value={fw === 'stock-en' || fw === 'stock-ch' ? fw : ''}
-                      onSelect={selectFw}
-                      options={[
-                        !isReleaseHidden('stock-en') && { value: 'stock-en', label: 'Stock English' },
-                        !isReleaseHidden('stock-ch') && { value: 'stock-ch', label: 'Stock Chinese' },
-                      ].filter(Boolean)}
-                    />
-                  )}
                   </div>
                 </fieldset>
               )}
@@ -1350,32 +1241,6 @@ export default function FlashTools() {
                     </div>
                   )}
 
-                  {/* Stock panels */}
-                  {(fw === 'stock-en' || fw === 'stock-ch') && (
-                    <div>
-                      <div className="text-sm font-semibold text-stone-900">
-                        {fw === 'stock-en' ? 'XTEINK Factory Firmware (English)' : 'XTEINK Factory Firmware (Chinese)'}
-                      </div>
-                      <div className="mt-1 font-mono text-xs text-stone-600 tabular-nums">
-                        {stock[fw === 'stock-en' ? 'en' : 'ch'].text}
-                      </div>
-                      <p className="mt-2 text-xs text-stone-600">
-                        This is the manufacturer's factory firmware from XTEINK — it is not a
-                        CrossPoint release. To install CrossPoint, go back and pick a CrossPoint
-                        build instead.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => runFlash(fw)}
-                        disabled={!serialSupported || running || !stock[fw === 'stock-en' ? 'en' : 'ch'].enabled}
-                        className="mt-4 inline-flex items-center justify-center rounded-md bg-stone-800 py-2 pr-4 pl-3 text-sm font-semibold text-white shadow-sm hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <BoltIcon />
-                        {fw === 'stock-en' ? 'Flash English Firmware' : 'Flash Chinese Firmware'}
-                      </button>
-                    </div>
-                  )}
-
                   {/* Beta panels */}
                   {selectedBeta && (
                     <div>
@@ -1530,14 +1395,6 @@ export default function FlashTools() {
                       <p className="font-semibold">Installation could not finish.</p>
                       <p className="mt-1 break-words">{progress.status.text}</p>
                       <button type="button" disabled={!serialSupported || running} onClick={() => runFlash(fw)} className="mt-3 min-h-11 font-semibold underline underline-offset-2">Try again</button>
-                      {progress.status.repairUrl ? (
-                        <a
-                          href={progress.status.repairUrl}
-                          className="mt-3 inline-flex items-center justify-center rounded-md bg-red-700 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                        >
-                          Open repair tool
-                        </a>
-                      ) : null}
                     </div>
                   )}
                 </div>
@@ -1564,7 +1421,7 @@ export default function FlashTools() {
                   button for 3-5 seconds.
                 </p>
               )}
-              {fw !== 'custom' && !fw?.startsWith('stock-') && (
+              {fw !== 'custom' && (
                 <div className="mt-4 border-t border-stone-200 pt-4">
                   {confirmed ? (
                     <p role="status" className="text-sm/6 text-brand-800">You’re ready to read. Welcome to CrossPoint!{' '}
