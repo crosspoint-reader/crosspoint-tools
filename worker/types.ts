@@ -169,7 +169,7 @@ export type BetaSource =
   | { type: 'github-release'; owner: string; repo: string; tag: string; asset: string }
   | { type: 'github-pr'; owner: string; repo: string; pr: number; asset: string };
 
-// Xteink models that share the release/nightly/beta catalog and can have
+// Xteink models that share the release/nightly/stock/beta catalog and can have
 // their firmware options hidden per-device from the admin panel.
 export type FirmwareDevice = 'x3' | 'x4';
 
@@ -198,7 +198,7 @@ export interface BetaBuild {
 export type PrDeviceBuild = { device: string; id: string };
 
 // Per-device visibility for the fixed "official release" firmware buttons
-// (CrossPoint stable, Nightly). Keyed by release
+// (CrossPoint stable, Nightly, Stock English, Stock Chinese). Keyed by release
 // key; the value lists the flasher device ids (any DEVICES id, not just
 // x3/x4) on which that button is hidden. A missing key or absent device means
 // the button is shown.

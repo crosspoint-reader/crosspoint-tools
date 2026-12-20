@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import Modal from './Modal.jsx'
-import { fetchReleaseVisibility, fetchBetaBuilds, fetchDeviceBuildList, fetchReleaseMeta, fetchBuildMeta } from '../lib/flasher.js'
+import { fetchReleaseVisibility, fetchBetaBuilds, fetchDeviceBuildList, fetchStockFirmwareInfo, fetchReleaseMeta, fetchBuildMeta } from '../lib/flasher.js'
 
 // Maps catalog channels to the release-visibility keys the admin panel uses.
 // Only the "real" stable release maps to `crosspoint`; recovery entries
 // (channel 'stable', id 'recovery-*') are left alone.
-const CHANNEL_VISIBILITY_KEY = { insider: 'nightly' }
+const CHANNEL_VISIBILITY_KEY = { insider: 'nightly', 'stock-en': 'stock-en', 'stock-ch': 'stock-ch' }
 
 // Download .bin modal: device picker + firmware picker (from /api/catalog) → download.
 
@@ -16,18 +16,33 @@ const MODELS = [
   { id: 'x4c', name: 'XTEINK X4C', res: '480 × 800' },
 ]
 
-// ESP32-S3 devices (X4 Pro, X4C) aren't in /api/catalog; their firmware list
-// is assembled client-side (see the effect below) rather than coming from the
-// catalog.
+// ESP32-S3 devices (X4 Pro, X4C) aren't in /api/catalog and use the encrypted
+// `.xota` stock path; their firmware list is assembled client-side (see the
+// effect below) rather than coming from the catalog.
 const isS3Model = (m) => m === 'x4pro' || m === 'x4c'
 
-const CHANNEL_ORDER = { stable: 0, insider: 1, beta: 2 }
+const CHANNEL_ORDER = { stable: 0, insider: 1, beta: 2, 'stock-en': 3, 'stock-ch': 4 }
 
 function channelLabel(channel) {
   if (channel === 'stable') return 'Stable'
   if (channel === 'insider') return 'Insider (nightly)'
   if (channel === 'beta') return 'Beta'
+  if (channel === 'stock-en') return 'XTEINK Factory · English'
+  if (channel === 'stock-ch') return 'XTEINK Factory · Chinese'
   return channel
+}
+
+function stockReleases(model) {
+  return ['en', 'ch'].map((lang) => ({
+    id: `stock-${lang}-${model}`,
+    name: lang === 'en' ? 'XTEINK Factory Firmware (English)' : 'XTEINK Factory Firmware (Chinese)',
+    channel: `stock-${lang}`,
+    version: '',
+    released_at: '',
+    size: 0,
+    firmware_url: `/api/firmware/stock?model=${model}&lang=${lang}`,
+    supported_devices: [model],
+  }))
 }
 
 function formatSize(bytes) {
@@ -39,13 +54,13 @@ export default function DownloadModal({ open, onClose }) {
   const [model, setModel] = useState(null)
   const [catalog, setCatalog] = useState(null)
   // Per-device visibility, matching the homepage flasher. `visibility.hidden`
-  // covers the fixed release channels; `betaHidden` maps a beta id to the
+  // covers the fixed release/stock channels; `betaHidden` maps a beta id to the
   // devices it's hidden on. Both default to "nothing hidden" so a fetch failure
   // never blanks the list.
   const [visibility, setVisibility] = useState({ hidden: {} })
   const [betaHidden, setBetaHidden] = useState({})
-  // ESP32-S3 (X4 Pro, X4C) lists: stable, nightly and admin-uploaded beta
-  // builds, mirroring the homepage flasher (these devices aren't in
+  // ESP32-S3 (X4 Pro, X4C) lists: admin-uploaded beta build + pinned stock
+  // build, mirroring the homepage flasher (these devices aren't in
   // /api/catalog). Keyed by model id so switching devices refetches instead of
   // showing the other device's list.
   const [s3Releases, setS3Releases] = useState({})
@@ -110,9 +125,10 @@ export default function DownloadModal({ open, onClose }) {
     let cancelled = false
     Promise.all([
       fetchDeviceBuildList(device).catch(() => []),
+      fetchStockFirmwareInfo(device, 'en').catch(() => null),
       fetchReleaseMeta().catch(() => null),
       fetchBuildMeta().catch(() => null),
-    ]).then(([builds, releaseMeta, buildMeta]) => {
+    ]).then(([builds, stockInfo, releaseMeta, buildMeta]) => {
       if (cancelled) return
       const label = device === 'x4c' ? 'X4C' : 'X4 Pro'
       const list = []
@@ -161,6 +177,19 @@ export default function DownloadModal({ open, onClose }) {
           supported_devices: [device],
         })
       })
+      // Pinned stock build; English only — these devices have no Chinese variant
+      // wired up on the site.
+      list.push({
+        id: `${device}-stock-en`,
+        name: 'XTEINK Factory Firmware (English)',
+        channel: 'stock-en',
+        version: stockInfo?.version || '',
+        released_at: '',
+        size: 0,
+        firmware_url: `/api/firmware/stock?model=${device}&lang=en`,
+        filename: `${device}-stock-en.bin`,
+        supported_devices: [device],
+      })
       setS3Releases((prev) => ({ ...prev, [device]: list }))
     })
     return () => {
@@ -168,7 +197,7 @@ export default function DownloadModal({ open, onClose }) {
     }
   }, [open, model, s3Releases])
 
-  // Order: stable, insider, betas (newest first). Options hidden for the
+  // Order: stable, insider, betas, stock (newest first). Options hidden for the
   // selected device (via the admin panel) are filtered out first.
   const releases = useMemo(() => {
     // S3 lists are built client-side, but their Escape Hatch recovery bridges
@@ -192,7 +221,8 @@ export default function DownloadModal({ open, onClose }) {
       if (key) return !isHidden(key)
       return true
     })
-    return base.sort((a, b) => {
+    const stock = stockReleases(model).filter((r) => !isHidden(r.channel))
+    return [...base, ...stock].sort((a, b) => {
       const ca = CHANNEL_ORDER[a.channel] ?? 99
       const cb = CHANNEL_ORDER[b.channel] ?? 99
       if (ca !== cb) return ca - cb

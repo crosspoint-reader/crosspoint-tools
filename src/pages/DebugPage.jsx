@@ -519,6 +519,8 @@ export default function DebugPage() {
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState({ text: '', error: false })
   const [result, setResult] = useState(null)
+  const repairForStock =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('after') === 'stock'
   const [repairDeviceId, setRepairDeviceId] = useState(() => {
     if (typeof window === 'undefined') return 'x4'
     const requested = new URLSearchParams(window.location.search).get('device')
@@ -527,7 +529,8 @@ export default function DebugPage() {
   const [restoreDeviceId, setRestoreDeviceId] = useState('x4')
   const repairDevice = DEBUG_DEVICES[repairDeviceId]
   const restoreDevice = DEBUG_DEVICES[restoreDeviceId]
-  const defaultRepairLayout = repairDevice.layouts[0]
+  const defaultRepairLayout =
+    (repairForStock && repairDevice.layouts.find((layout) => layout.value === 'X3')) || repairDevice.layouts[0]
 
   const repairLayoutRef = useRef(null)
   const repairBootloaderRef = useRef(null)
@@ -730,6 +733,13 @@ export default function DebugPage() {
       setResult(
         <div className="space-y-3">
           <PartitionTable partitions={partitions} title="On-device partition table after repair" highlight />
+          {repairForStock ? (
+            <div className="flex justify-end">
+              <a href="/install" className={btnOutline}>
+                Return to firmware flasher
+              </a>
+            </div>
+          ) : null}
         </div>
       )
     } catch (err) {
@@ -998,6 +1008,12 @@ export default function DebugPage() {
                 Use this when flashing reports a missing OTA partition or says stock firmware will not fit in an app
                 slot. The repair leaves NVS untouched, rewrites the boot region, and resets the OTA selector.
               </p>
+              {repairForStock ? (
+                <p className="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-base text-amber-800 sm:text-sm">
+                  Stock firmware did not fit the current app slot. Repair the layout, then return to the firmware
+                  flasher and retry the stock installation.
+                </p>
+              ) : null}
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
@@ -1066,7 +1082,7 @@ export default function DebugPage() {
                     ref={repairFlashOsRef}
                     name="repair-flash-crosspoint"
                     type="checkbox"
-                    defaultChecked
+                    defaultChecked={!repairForStock}
                     className="mt-0.5 size-4 rounded border-stone-300 accent-brand-500"
                   />
                   <span>

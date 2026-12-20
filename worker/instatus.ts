@@ -20,10 +20,19 @@ export type PublishedBuildStatus = {
   notes?: string;
 };
 
+// Official Xteink firmware, shown as "Stock English"/"Stock Chinese" components
+// in each Xteink device group.
+export type StockStatus = {
+  device: FirmwareDevice | 'x4pro' | 'x4c';
+  name: string;
+  version: string;
+};
+
 export type ReleaseStatusSnapshot = {
   // `devices` lists every device the stable release ships an asset for; each
   // one with a configured group gets its own "Stable" component.
   stable: (PublishedBuildStatus & { devices: string[] }) | null;
+  stock: StockStatus[];
   insider: PublishedBuildStatus | null;
   betas: BetaBuild[];
   deviceBuilds: Partial<Record<DeviceBuildStatusDevice, PublishedBuildStatus[]>>;
@@ -605,6 +614,21 @@ export async function reconcileReleaseStatusSnapshot(
     }
   }
 
+  await Promise.all(snapshot.stock.map(stock => {
+    const groupId = stock.device === 'x3' || stock.device === 'x4'
+      ? stableTarget(env, stock.device).groupId
+      : deviceBuildTargets(env)[stock.device].groupId;
+    const model = stock.device === 'x3' || stock.device === 'x4'
+      ? stock.device.toUpperCase()
+      : DEVICE_BUILD_LABELS[stock.device];
+    return groupId && updateComponent(
+      config,
+      { name: stock.name, groupId, order: 3 },
+      `Current version: ${stock.version}. Official ${stock.name.replace('Stock ', '')} stock firmware for the Xteink ${model}.`,
+      components
+    );
+  }));
+
   if (snapshot.insider) {
     const build = snapshot.insider;
     await Promise.all((['x3', 'x4'] as const).map(device =>
@@ -717,7 +741,7 @@ function deviceBuildComponentDescription(builds: PublishedBuildStatus[]): string
 // name when the device has several.
 type PendingDeviceNotification = PublishedBuildStatus & { componentDescription?: string };
 
-// Release bursts (CI uploading several device builds plus insider in the
+// Release bursts (CI uploading several device builds plus insider/stock in the
 // same window) can trip Instatus's per-endpoint rate limit, so a notification
 // that fails here must survive to be retried by the cron flush below.
 async function deliverDeviceBuildNotification(
