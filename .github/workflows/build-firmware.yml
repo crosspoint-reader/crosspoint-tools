@@ -212,6 +212,64 @@ jobs:
               -H "Content-Type: application/json" \
               -d @-
 
+      # --- Cache stock firmware from Xteink servers (unreachable from Cloudflare Workers) ---
+
+      - name: Cache stock firmware on R2
+        run: |
+          MODELS="x4 x3"
+          LANGS="en ch"
+
+          for model in $MODELS; do
+            for lang in $LANGS; do
+              echo "Checking stock firmware: $model/$lang"
+
+              # Get current version from check-update API.
+              # These MUST match the live endpoints the worker uses in src/index.ts
+              # (STOCK_CHECK_URLS). The old gotaserver.xteink.com / raw-IP endpoints are
+              # abandoned and frozen at V5.1.6/V5.3.9, which is why the cache served old firmware.
+              CHECK_URLS_x4_ch="https://api-prod.xteink.cn/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3&device_id=12345&lng=en"
+              CHECK_URLS_x4_en="https://api-prod.xteink.cc/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3&device_id=12345&lng=en"
+              CHECK_URLS_x3_ch="https://api-prod.xteink.cn/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3_X3&device_id=12345&lng=en"
+              CHECK_URLS_x3_en="https://api-prod.xteink.cc/api/v1/check-update?current_version=V5.1.0&device_type=ESP32C3_X3&device_id=12345&lng=en"
+
+              VAR_NAME="CHECK_URLS_${model}_${lang}"
+              CHECK_URL="${!VAR_NAME}"
+
+              RESPONSE=$(curl -s --max-time 10 "$CHECK_URL" || echo '{}')
+              VERSION=$(echo "$RESPONSE" | jq -r '.data.version // empty')
+              DOWNLOAD_URL=$(echo "$RESPONSE" | jq -r '.data.download_url // empty')
+
+              if [ -z "$VERSION" ] || [ -z "$DOWNLOAD_URL" ]; then
+                echo "  Skipping $model/$lang — no version info from API"
+                continue
+              fi
+
+              # Check if we already cached this version
+              CACHED=$(curl -s "${WEBHOOK_BASE_URL}/api/firmware/stock/info?model=$model&lang=$lang" | jq -r '.version // empty')
+              # We don't have a way to check the R2 cached version vs API version easily,
+              # so just re-cache every time (idempotent, ~6MB upload)
+
+              echo "  Downloading $model/$lang $VERSION..."
+              curl -s --max-time 60 -o "/tmp/stock-${model}-${lang}.bin" "$DOWNLOAD_URL"
+
+              if [ ! -s "/tmp/stock-${model}-${lang}.bin" ]; then
+                echo "  Download failed or empty, skipping"
+                continue
+              fi
+
+              SIZE=$(stat -c%s "/tmp/stock-${model}-${lang}.bin")
+              echo "  Uploading to R2: $model/$lang $VERSION ($SIZE bytes)"
+
+              curl -s -X PUT "${WEBHOOK_BASE_URL}/api/firmware/stock/cache?model=$model&lang=$lang" \
+                -H "Authorization: Bearer ${{ secrets.WEBHOOK_SECRET }}" \
+                -H "Content-Type: application/octet-stream" \
+                -H "X-Firmware-Version: $VERSION" \
+                --data-binary @"/tmp/stock-${model}-${lang}.bin"
+
+              echo "  Done: $model/$lang $VERSION"
+            done
+          done
+
       - name: Mark build as failed
         if: failure() && steps.check.outputs.skip == 'false'
         env:

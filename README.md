@@ -6,11 +6,12 @@ Web-based firmware flasher, build system, and font builder for [CrossPoint Reade
 
 ## What it does
 
-- **Stable firmware flashing** — Flash the latest CrossPoint release to X3 and X4 devices directly from the browser using WebSerial
+- **Stable firmware flashing** — Flash the latest CrossPoint release or stock Xteink firmware to X3 and X4 devices directly from the browser using WebSerial
 - **Insider builds** — Nightly firmware compiled automatically from the upstream `master` branch
 - **Beta builds** — Curated test builds exposed alongside stable, sourced from either an admin-uploaded `.bin` or a tagged GitHub release on the firmware repo
 - **Custom font firmware** — Replace built-in fonts in the firmware with user-supplied TTF/OTF files via a CI build
 - **SD-card font builder** — Convert TTF/OTF files into `.cpfont` files for SD-card font loading on the device, entirely in the browser via a WebAssembly build of FreeType (nothing is uploaded)
+- **Stock firmware** — Restore original Xteink firmware (English or Chinese) for both X3 and X4
 - **Admin dashboard** — Manually trigger builds, manage beta entries, and monitor build status
 
 ## Architecture
