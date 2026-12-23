@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Env, GitHubPushEvent } from './types';
 
 export async function verifyGitHubSignature(
@@ -14,18 +13,14 @@ export async function verifyGitHubSignature(
     new TextEncoder().encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['sign']
+    ['verify']
   );
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
-  const expected = 'sha256=' + Array.from(new Uint8Array(sig))
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+  const hex = /^sha256=([0-9a-f]{64})$/.exec(signature)?.[1];
+  if (!hex) return { valid: false, body };
 
-  // Hash both sides so the compare is constant-time and a length mismatch cannot throw.
-  const valid = timingSafeEqual(
-    createHash('sha256').update(signature).digest(),
-    createHash('sha256').update(expected).digest()
-  );
+  // verify() compares the HMAC in constant time.
+  const sig = Uint8Array.from(hex.match(/../g)!, b => parseInt(b, 16));
+  const valid = await crypto.subtle.verify('HMAC', key, sig, new TextEncoder().encode(body));
   return { valid, body };
 }
 
