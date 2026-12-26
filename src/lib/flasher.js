@@ -1216,9 +1216,9 @@ export async function fetchFlashAsset(path, label) {
 }
 
 // Nightly build. x3/x4 share one image (no device param); x4pro/x4c/sticky/
-// papermono/metalio/eego_a4/picco/ws397/onepage build from their own PlatformIO envs and download by device id.
+// papermono/metalio/eego_a4/picco/ws397/onepage/m5paper/m5papers3/lilygo build from their own PlatformIO envs and download by device id.
 export async function fetchEarlyAccessFirmware(model) {
-  const device = ['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage'].includes(model) ? `?device=${model}` : '';
+  const device = ['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage', 'm5paper', 'm5papers3', 'lilygo'].includes(model) ? `?device=${model}` : '';
   const res = await fetch(`/api/build/firmware${device}`);
   if (!res.ok) throw new Error(`Failed to download firmware: ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());

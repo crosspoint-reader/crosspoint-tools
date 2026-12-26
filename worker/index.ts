@@ -704,7 +704,7 @@ async function handleBuildSummary(
 // Devices with their own nightly PlatformIO env (`<device>-gh_release`
 // upstream). The shared `gh_release` image covers x3/x4 and stays at the
 // legacy `builds/latest/firmware.bin` key; these get a per-device suffix.
-const NIGHTLY_DEVICE_BUILDS = new Set(['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage']);
+const NIGHTLY_DEVICE_BUILDS = new Set(['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage', 'm5paper', 'm5papers3', 'lilygo']);
 
 function nightlyR2Key(device: string | null, prefix = 'builds/latest'): string {
   return device && NIGHTLY_DEVICE_BUILDS.has(device)
@@ -864,7 +864,7 @@ async function handleBuildUpload(
     return json({ error: 'Unauthorized' }, 401, headers);
   }
 
-  // Per-device nightly uploads (?device=x4pro|x4c|sticky|papermono|metalio|eego_a4|picco|ws397|onepage) land next to
+  // Per-device nightly uploads (?device=<NIGHTLY_DEVICE_BUILDS id>) land next to
   // the shared image under a device-suffixed key. No device param = the
   // legacy shared x3/x4 image.
   const device = url.searchParams.get('device');
@@ -4113,6 +4113,12 @@ const ASSET_SUFFIX_DEVICES: Record<string, string[]> = {
   picco: ['picco'],
   ws397: ['ws397'],
   onepage: ['onepage'],
+  m5paper: ['m5paper'],
+  lilygo: ['lilygo'],
+  papers3: ['m5papers3'],
+  // PR artifacts are named after the PlatformIO env, not the release suffix.
+  m5paper_v11: ['m5paper'],
+  lilygo_t5s3: ['lilygo'],
 };
 
 // Maps a release/prerelease asset filename to the flasher device ids it
