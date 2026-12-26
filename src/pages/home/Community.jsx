@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-const PHOTO_COUNT = 24
+const PHOTO_COUNT = 28
 
 export default function Community() {
   // Shuffle once per mount, exactly like the old inline script did.
