@@ -1024,8 +1024,8 @@ export default function FlashTools() {
 
   // Stable unavailable for this device (admin hid it, or it ships no asset for
   // it): the admin-picked beta, else the release candidate, else the newest
-  // beta (hidden stable only) takes the recommended slot and default
-  // selection instead of the "unavailable" note. Waits for the RC and beta
+  // beta, else the nightly takes the recommended slot and default selection
+  // instead of the "unavailable" note. Waits for the RC and beta
   // lists so the default isn't committed before the admin pick can apply.
   const buildsLoading = DEVICE_BUILD_MODELS.includes(model) ? deviceBuildList.model !== model : betasLoading
   const recommendedBuild = visibilityLoading || rcLoading || buildsLoading
@@ -1036,7 +1036,8 @@ export default function FlashTools() {
         builds: testBuilds,
         pickedBetaId: releaseVisibility.recommended?.[model],
       })
-  const recommendedIsRc = recommendedBuild?.id === 'rc'
+  // The nightly is the last resort, so only wait for it when nothing else fits.
+  const nightlyLoading = !isReleaseHidden('nightly') && nightly.text === 'Loading...'
   // Only lift the recommended build out of "Other firmware" when its card
   // actually renders (not behind the release-error panel).
   const showRecommendedCard = !!recommendedBuild && !releaseLoading && !releaseError && !stableAvailable
@@ -1111,7 +1112,7 @@ export default function FlashTools() {
                 <h2 className="text-base font-semibold text-stone-900">Your CrossPoint release</h2>
               </div>
               <div className="mt-4" aria-live="polite">
-                {releaseLoading || visibilityLoading || ((rcLoading || buildsLoading) && !stableAvailable) ? (
+                {releaseLoading || visibilityLoading || ((rcLoading || buildsLoading || (nightlyLoading && !recommendedBuild)) && !stableAvailable && !releaseError) ? (
                   <p className="text-sm/6 text-stone-600">Checking the latest stable release…</p>
                 ) : releaseError ? (
                   <div className="rounded-lg bg-amber-50 p-4 text-sm/6 text-amber-900">
@@ -1135,13 +1136,11 @@ export default function FlashTools() {
                       <span className="text-sm font-medium text-brand-700">{recommendedBuild.channel} · Recommended</span>
                     </span>
                     <span className="mt-1 block text-sm/6 text-stone-600">
-                      {recommendedIsRc
-                        ? `The latest release candidate for ${MODELS.find((m) => m.id === model)?.name}, recommended until a stable release is available.`
-                        : `The recommended build for ${MODELS.find((m) => m.id === model)?.name} while a stable release is on hold.`}
+                      The recommended build for {MODELS.find((m) => m.id === model)?.name} until a stable release is available.
                     </span>
                   </button>
                 ) : (
-                  <p className="text-sm/6 text-stone-600">A stable release is currently unavailable for this reader. Other available firmware is listed below.</p>
+                  <p className="text-sm/6 text-stone-600">No CrossPoint build is available for this reader yet.</p>
                 )}
               </div>
               {(otherBuilds.length > 0 || hasFactoryFirmware) && (

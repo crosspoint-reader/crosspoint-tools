@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { pickRecommendedBuild } from './recommended.js'
 
-const nightly = { id: 'nightly', channel: 'Nightly' }
-const rc = { id: 'rc', channel: 'Release candidate' }
-const betaA = { id: 'beta-a', channel: 'Beta' }
-const betaB = { id: 'beta-b', channel: 'Beta' }
+const nightly = { id: 'nightly', channel: 'Nightly', available: true }
+const rc = { id: 'rc', channel: 'Release candidate', available: true }
+const betaA = { id: 'beta-a', channel: 'Beta', available: true }
+const betaB = { id: 'beta-b', channel: 'Beta', available: true }
 
 test('recommends nothing while stable is available', () => {
   assert.equal(pickRecommendedBuild({ stableHidden: false, stableMissing: false, builds: [nightly, rc, betaA] }), null)
@@ -37,8 +37,20 @@ test('recommends the RC when stable ships no asset for the device', () => {
   assert.equal(pickRecommendedBuild({ stableHidden: false, stableMissing: true, builds: [nightly, rc, betaA] }), rc)
 })
 
-test('does not promote betas when stable is missing but not hidden', () => {
-  assert.equal(pickRecommendedBuild({ stableHidden: false, stableMissing: true, builds: [nightly, betaA] }), null)
+test('promotes the newest beta over the nightly when stable is missing', () => {
+  assert.equal(pickRecommendedBuild({ stableHidden: false, stableMissing: true, builds: [nightly, betaA] }), betaA)
+})
+
+test('promotes the nightly when it is the only build', () => {
+  assert.equal(pickRecommendedBuild({ stableHidden: false, stableMissing: true, builds: [nightly] }), nightly)
+  assert.equal(pickRecommendedBuild({ stableHidden: true, stableMissing: false, builds: [nightly] }), nightly)
+})
+
+test('never promotes an unavailable nightly', () => {
+  assert.equal(
+    pickRecommendedBuild({ stableHidden: true, stableMissing: false, builds: [{ ...nightly, available: false }] }),
+    null
+  )
 })
 
 test('ignores the admin beta pick unless stable is hidden', () => {

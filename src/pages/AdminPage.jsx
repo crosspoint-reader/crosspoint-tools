@@ -85,7 +85,7 @@ const FIRMWARE_DEVICES = [
 
 // Every flasher device, for the stable/nightly release toggles. Hiding stable
 // on a device makes its picked beta, else the release candidate, else its
-// newest beta the recommended build in the flasher.
+// newest beta, else the nightly the recommended build in the flasher.
 const ALL_FLASHER_DEVICES = DEVICES.map((d) => ({ id: d.id, label: d.name }))
 
 // The fixed release buttons the flasher renders. Keys match the `action` ids
@@ -1629,7 +1629,7 @@ async function fetchDeviceBetas(device) {
 
 // Picks which beta is recommended on one device while its stable is hidden.
 // Leaving it on the default recommends the release candidate when one covers
-// the device, else the newest beta.
+// the device, else the newest beta, else the nightly.
 function RecommendedBetaSelect({ device, label, value, onChange }) {
   const [options, setOptions] = useState(null)
 
@@ -1737,7 +1737,7 @@ function ReleaseVisibilityCard({ secret, log }) {
           homepage flasher
         </Link>{' '}
         per device. Unchecking a box hides that option on that device. Hiding the stable release
-        makes the release candidate (if one covers the device), else a beta, the recommended install
+        makes the release candidate (if one covers the device), else a beta, else the nightly, the recommended install
         on that device; picking a beta below puts it ahead of the RC. Individual betas
         are controlled in the Beta Testing card above.
       </p>
