@@ -246,7 +246,7 @@ async function handleApi(
   try {
     switch (url.pathname) {
       case '/api/build/latest':
-        return handleLatestBuild(env, corsHeaders);
+        return handleLatestBuild(url, env, corsHeaders);
 
       case '/api/build/summary':
         return handleBuildSummary(url, env, corsHeaders);
@@ -536,9 +536,28 @@ function getGitHubAuthToken(env: Env): string | null {
 // --- Build Metadata ---
 
 async function handleLatestBuild(
+  url: URL,
   env: Env,
   headers: Record<string, string>
 ): Promise<Response> {
+  // Standalone nightlies finish on their own schedule, so their metadata comes
+  // from the uploaded image instead of the shared latest-build record.
+  const device = url.searchParams.get('device');
+  if (device && STANDALONE_NIGHTLY_DEVICES.has(device)) {
+    const object = await env.FIRMWARE_BUCKET.head(nightlyR2Key(device));
+    if (!object) return json({ error: 'No builds yet' }, 404, headers);
+    const { commit = '', version = '', buildDate = '' } = object.customMetadata || {};
+    return json({
+      status: 'success',
+      commit,
+      commitShort: commit.substring(0, 7),
+      version,
+      buildDate,
+      firmwareSize: object.size,
+      devices: [device],
+    }, 200, headers);
+  }
+
   const raw = await env.BUILD_META.get('latest-build');
   const pendingRaw = await env.BUILD_META.get('pending-build');
 
@@ -704,7 +723,10 @@ async function handleBuildSummary(
 // Devices with their own nightly PlatformIO env (`<device>-gh_release`
 // upstream). The shared `gh_release` image covers x3/x4 and stays at the
 // legacy `builds/latest/firmware.bin` key; these get a per-device suffix.
-const NIGHTLY_DEVICE_BUILDS = new Set(['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage', 'm5paper', 'm5papers3', 'lilygo']);
+const NIGHTLY_DEVICE_BUILDS = new Set(['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage', 'm5paper', 'm5papers3', 'lilygo', 'metalio_plus']);
+
+// Nightlies built by their own workflow job rather than the main one.
+const STANDALONE_NIGHTLY_DEVICES = new Set(['metalio_plus']);
 
 function nightlyR2Key(device: string | null, prefix = 'builds/latest'): string {
   return device && NIGHTLY_DEVICE_BUILDS.has(device)

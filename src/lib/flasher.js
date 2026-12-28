@@ -1216,9 +1216,9 @@ export async function fetchFlashAsset(path, label) {
 }
 
 // Nightly build. x3/x4 share one image (no device param); x4pro/x4c/sticky/
-// papermono/metalio/eego_a4/picco/ws397/onepage/m5paper/m5papers3/lilygo build from their own PlatformIO envs and download by device id.
+// papermono/metalio/eego_a4/picco/ws397/onepage/m5paper/m5papers3/lilygo/metalio_plus build from their own PlatformIO envs and download by device id.
 export async function fetchEarlyAccessFirmware(model) {
-  const device = ['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage', 'm5paper', 'm5papers3', 'lilygo'].includes(model) ? `?device=${model}` : '';
+  const device = ['x4pro', 'x4c', 'sticky', 'papermono', 'metalio', 'eego_a4', 'picco', 'ws397', 'onepage', 'm5paper', 'm5papers3', 'lilygo', 'metalio_plus'].includes(model) ? `?device=${model}` : '';
   const res = await fetch(`/api/build/firmware${device}`);
   if (!res.ok) throw new Error(`Failed to download firmware: ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
@@ -1244,8 +1244,10 @@ export async function fetchStockFirmwareInfo(model, lang) {
   return res.json();
 }
 
-export async function fetchBuildMeta() {
-  const res = await fetch('/api/build/latest');
+// Pass a device to get its own metadata when its nightly builds separately
+// (metalio_plus); other devices get the shared record either way.
+export async function fetchBuildMeta(device) {
+  const res = await fetch(`/api/build/latest${device ? `?device=${encodeURIComponent(device)}` : ''}`);
   if (!res.ok) return null;
   return res.json();
 }

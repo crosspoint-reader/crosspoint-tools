@@ -292,3 +292,101 @@ jobs:
               -H "Authorization: Bearer ${{ secrets.WEBHOOK_SECRET }}" \
               -H "Content-Type: application/json" \
               -d @-
+
+  # Metalio E-INK4 Plus (ESP32-S31) needs PlatformIO Core 6.2, which breaks the
+  # other envs, so it builds on its own runner. The worker reads its version
+  # from the uploaded image, so it never touches the main job's build status.
+  build-metalio-plus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      WEBHOOK_BASE_URL_RAW: ${{ inputs.webhookBaseUrl || 'https://crosspointreader.com' }}
+      PIO_CORE_VERSION: '6.2.0'
+      PIO_ENV: metalio_eink4_plus-gh_release
+    steps:
+      - name: Checkout crosspoint-reader
+        uses: actions/checkout@v6
+        with:
+          repository: crosspoint-reader/crosspoint-reader
+          ref: develop
+          submodules: recursive
+
+      - name: Check for new commits
+        id: check
+        run: |
+          echo "WEBHOOK_BASE_URL=${WEBHOOK_BASE_URL_RAW%/}" >> "$GITHUB_ENV"
+          COMMIT=$(git rev-parse HEAD)
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          BUILT=$(curl -s "${WEBHOOK_BASE_URL_RAW%/}/api/build/latest?device=metalio_plus" | jq -r '.commit // empty' || true)
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$BUILT" = "$COMMIT" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Already built $COMMIT, skipping"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Python
+        if: steps.check.outputs.skip == 'false'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install uv
+        if: steps.check.outputs.skip == 'false'
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+          enable-cache: false
+
+      - name: Cache PlatformIO packages
+        if: steps.check.outputs.skip == 'false'
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-metalio-plus-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-metalio-plus-${{ runner.os }}-
+
+      # Mirrors upstream release.yml.
+      - name: Install PlatformIO Core
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          set -euo pipefail
+          uv pip install --system -U "https://github.com/pioarduino/platformio-core/archive/refs/tags/v${PIO_CORE_VERSION}.zip"
+          uv pip install --system -U "littlefs-python>=0.16.0" "fatfs-ng>=0.1.14" "pyyaml>=6.0.2" \
+            "rich-click>=1.8.6" "zopfli>=0.2.2" "intelhex>=2.3.0" "rich>=14.0.0" "urllib3<2" \
+            "cryptography>=45.0.3" "certifi>=2025.8.3" "ecdsa>=0.19.1" "bitstring>=4.3.1" \
+            "reedsolo>=1.5.3,<1.8" "esp-idf-size>=2.0.0" "esp-coredump>=1.14.0"
+          pio pkg install -e "$PIO_ENV"
+          uv pip install --python ~/.platformio/penv/bin/python "pioarduino==${PIO_CORE_VERSION}"
+
+      - name: Set build version
+        if: steps.check.outputs.skip == 'false'
+        id: info
+        run: |
+          VERSION=$(grep -oP 'version\s*=\s*\K.*' platformio.ini | head -1)
+          BUILD_VERSION="${VERSION}-dev+$(git rev-parse HEAD | cut -c1-7)"
+          sed -i "s|version = ${VERSION}|version = ${BUILD_VERSION}|" platformio.ini
+          echo "version=${BUILD_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build CrossPoint
+        if: steps.check.outputs.skip == 'false'
+        run: pio run -e "$PIO_ENV" -j1
+
+      # The site flashes public/firmware/metalio_plus-bootloader.bin, which has
+      # to match this build's ESP-IDF; keep the built one around to compare.
+      - name: Keep bootloader
+        if: steps.check.outputs.skip == 'false'
+        uses: actions/upload-artifact@v6
+        with:
+          name: metalio_plus-bootloader
+          path: .pio/build/metalio_eink4_plus-gh_release/bootloader.bin
+
+      - name: Upload firmware to R2
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          curl -sf -X PUT "${WEBHOOK_BASE_URL}/api/build/upload?device=metalio_plus" \
+            -H "Authorization: Bearer ${{ secrets.WEBHOOK_SECRET }}" \
+            -H "Content-Type: application/octet-stream" \
+            -H "X-Build-Commit: ${{ steps.check.outputs.commit }}" \
+            -H "X-Build-Version: ${{ steps.info.outputs.version }}" \
+            --data-binary @".pio/build/${PIO_ENV}/firmware.bin"

@@ -498,7 +498,7 @@ export default function FlashTools() {
       // Nightly info for devices covered by the multi-device nightly build
       // (buildMeta.devices; absent on pre-multi-device builds = x3/x4 only).
       setNightly({ text: 'Loading...', enabled: false, version: null })
-      fetchBuildMeta()
+      fetchBuildMeta(model)
         .then((buildMeta) => {
           if (cancelled) return
           const covered =
