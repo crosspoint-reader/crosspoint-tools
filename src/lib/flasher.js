@@ -276,7 +276,8 @@ export const CROSSPOINT_PARTITION_TABLE = [
 ];
 
 // CrossPoint's partitions_metalio_eink4_plus.csv: a 512 KB spiffs leaves two
-// 0x7b0000-byte app slots for the larger ESP32-S31 image.
+// 0x7b0000-byte app slots for the larger ESP32-S31 image. The Read Pico's
+// readpico env uses the same file.
 export const METALIO_PLUS_PARTITION_TABLE = [
   { type: 'data-nvs', offset: 0x9000, size: 0x5000 },
   { type: 'data-ota', offset: 0xe000, size: 0x2000 },

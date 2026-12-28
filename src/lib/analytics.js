@@ -11,6 +11,7 @@ const DEVICE_LABELS = {
   picco: 'BOOX Picco',
   ws397: 'Waveshare ePaper 3.97',
   onepage: 'OnePage Reader',
+  readpico: 'MindReset Read Pico',
 }
 
 function cleanLabel(value) {

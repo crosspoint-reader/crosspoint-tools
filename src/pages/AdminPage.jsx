@@ -2440,6 +2440,17 @@ export default function AdminPage() {
               fullImageOption
               description="Upload the OnePage Reader (ESP32-C61) build offered in the homepage web flasher. Each upload is added alongside the existing builds."
             />
+            <DeviceBuildCard
+              secret={secret}
+              log={log}
+              label="MindReset Read Pico"
+              namePlaceholder="Build name (e.g. Read Pico Beta v1)"
+              infoUrl="/api/device-build/readpico/info"
+              uploadUrl="/api/device-build/readpico/upload"
+              baseUrl="/api/device-build/readpico"
+              fullImageOption
+              description="Upload the MindReset Read Pico build offered in the homepage web flasher. Each upload is added alongside the existing builds."
+            />
             <IssueSubmissionsCard secret={secret} log={log} />
             <LogCard entries={entries} />
           </div>

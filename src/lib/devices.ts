@@ -18,6 +18,7 @@ export const DEVICES = [
   { id: 'picco', name: 'BOOX Picco', width: 480, height: 800, board: 'picco' },
   { id: 'ws397', name: 'Waveshare ePaper 3.97', width: 480, height: 800, board: 'ws397' },
   { id: 'onepage', name: 'OnePage Reader', width: 480, height: 800, board: 'onepage' },
+  { id: 'readpico', name: 'MindReset Read Pico', width: 684, height: 1216, board: 'read_pico' },
 ]
 
 // Devices without PSRAM (ESP32-C3). They can't rasterise TrueType on device, so

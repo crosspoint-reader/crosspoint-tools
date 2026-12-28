@@ -184,6 +184,7 @@ const MODEL_CHIPS = {
   picco: 'ESP32-S3',
   ws397: 'ESP32-S3',
   onepage: 'ESP32-C61',
+  readpico: 'ESP32-S3',
 }
 
 // The debug repair flow has known bootloader and partition layouts for these
@@ -306,6 +307,19 @@ export const DEVICE_INSTALLS = {
     bootloaderOffset: 0x0,
     baudrate: 921600,
     after: 'Press the power button on the side to boot the device.',
+  },
+  readpico: {
+    name: 'MindReset Read Pico',
+    // ESP32-S3 N16R8, dio_opi core. The readpico env (platform 55.03.311)
+    // builds a bootloader byte-identical to metalio-bootloader.bin, and uses
+    // the Metalio Plus partition layout.
+    bootloader: '/firmware/metalio-bootloader.bin',
+    bootloaderOffset: 0x0,
+    table: METALIO_PLUS_PARTITION_TABLE,
+    baudrate: 921600,
+    resetAfterReconnect: true,
+    after: 'Press the power button to boot the device.',
+    note: 'If the device is not detected, try a USB-A data cable, or put the device to sleep and wake it again.',
   },
 }
 

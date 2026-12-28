@@ -11,7 +11,7 @@ export type BetaNotification = {
   build: BetaBuild;
 };
 
-export type DeviceBuildStatusDevice = 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco' | 'ws397' | 'onepage';
+export type DeviceBuildStatusDevice = 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco' | 'ws397' | 'onepage' | 'readpico';
 
 export type PublishedBuildStatus = {
   name: string;
@@ -249,6 +249,12 @@ function deviceBuildTargets(env: Env): Record<DeviceBuildStatusDevice, Component
       name: 'Beta',
       groupId: env.INSTATUS_ONEPAGE_GROUP_ID,
       componentId: env.INSTATUS_ONEPAGE_BETA_COMPONENT_ID,
+      order: 0,
+    },
+    readpico: {
+      name: 'Beta',
+      groupId: env.INSTATUS_READPICO_GROUP_ID,
+      componentId: env.INSTATUS_READPICO_BETA_COMPONENT_ID,
       order: 0,
     },
   };
@@ -725,6 +731,7 @@ const DEVICE_BUILD_LABELS: Record<DeviceBuildStatusDevice, string> = {
   picco: 'BOOX Picco',
   ws397: 'Waveshare ePaper 3.97',
   onepage: 'OnePage Reader',
+  readpico: 'MindReset Read Pico',
 };
 
 function pendingDeviceNotificationKey(device: DeviceBuildStatusDevice): string {

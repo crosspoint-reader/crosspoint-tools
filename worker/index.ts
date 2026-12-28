@@ -3685,7 +3685,7 @@ interface DeviceBuildConfig {
   defaultName: string;
   filename: string;
   label: string;
-  statusDevice: 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco' | 'ws397' | 'onepage';
+  statusDevice: 'x4pro' | 'x4c' | 'sticky' | 'm5paper' | 'm5papers3' | 'lilygo' | 'papermono' | 'metalio' | 'metalio_plus' | 'eego_a4' | 'picco' | 'ws397' | 'onepage' | 'readpico';
 }
 
 const DEVICE_BUILDS: Record<string, DeviceBuildConfig> = {
@@ -3792,6 +3792,14 @@ const DEVICE_BUILDS: Record<string, DeviceBuildConfig> = {
     filename: 'onepage-firmware.bin',
     label: 'OnePage Reader',
     statusDevice: 'onepage',
+  },
+  readpico: {
+    r2Key: 'builds/readpico/firmware.bin',
+    metaKey: 'readpico-build',
+    defaultName: 'MindReset Read Pico Beta',
+    filename: 'readpico-firmware.bin',
+    label: 'MindReset Read Pico',
+    statusDevice: 'readpico',
   },
 };
 
@@ -4135,6 +4143,7 @@ const ASSET_SUFFIX_DEVICES: Record<string, string[]> = {
   picco: ['picco'],
   ws397: ['ws397'],
   onepage: ['onepage'],
+  readpico: ['readpico'],
   m5paper: ['m5paper'],
   lilygo: ['lilygo'],
   papers3: ['m5papers3'],

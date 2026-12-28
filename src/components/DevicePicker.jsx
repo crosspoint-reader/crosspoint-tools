@@ -13,6 +13,7 @@ export const BRANDS = [
   { id: 'boox', name: 'BOOX', logo: '/brands/boox.svg', logoClass: 'h-5', models: ['picco'] },
   { id: 'waveshare', name: 'Waveshare', logo: '/brands/waveshare.png', models: ['ws397'] },
   { id: 'onepage', name: 'OnePage', logo: '/brands/onepage-icon.png', models: ['onepage'] },
+  { id: 'mindreset', name: 'MindReset', logo: '/brands/mindreset.svg', models: ['readpico'] },
 ]
 export const brandOf = (modelId) => BRANDS.find((b) => b.models.includes(modelId))
 
