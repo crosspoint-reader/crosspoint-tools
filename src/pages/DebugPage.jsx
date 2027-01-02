@@ -19,10 +19,11 @@ import {
   fetchBetaBuilds,
   fetchDeviceBuildList,
   fetchRcInfo,
+  fetchBuildMeta,
+  fetchReleaseVisibility,
 } from '../lib/flasher.js'
 import { fmtHex, fmtSize, hexPreview, identifyFirmwareData } from './debug/helpers.js'
 import { DEVICES } from '../lib/devices.ts'
-import { DEVICE_INSTALLS } from './install/FlashTools.jsx'
 
 // Devices the debug tools can target. The chip is checked against the
 // connected device before anything is written, mirroring MODEL_CHIPS in
@@ -78,17 +79,8 @@ const btnPrimary = `${btnBase} bg-brand-700 text-white hover:bg-brand-800 focus-
 const btnDark = `${btnBase} bg-stone-900 text-white shadow-sm hover:bg-stone-700 focus-visible:outline-stone-900`
 const btnOutline = `${btnBase} bg-stone-50 text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50`
 
-// Bundled bootloaders: full-install devices from FlashTools plus the Xteink
-// ones the repair tool writes.
-const BOOTLOADERS = {
-  x4: '/firmware/bootloader.bin',
-  x3: '/firmware/bootloader.bin',
-  x4pro: '/firmware/x4pro-bootloader.bin',
-  ...Object.fromEntries(Object.entries(DEVICE_INSTALLS).map(([id, d]) => [id, d.bootloader])),
-}
-
-// Visible betas, the latest RC and the bundled bootloader for one device, as
-// plain download links.
+// Visible betas, the latest RC and the nightly for one device, as plain
+// download links.
 function BuildArchive() {
   const [device, setDevice] = useState('')
   const [data, setData] = useState({})
@@ -100,7 +92,9 @@ function BuildArchive() {
       isXteinkC3 ? fetchBetaBuilds().catch(() => []) : Promise.resolve([]),
       fetchDeviceBuildList(device).catch(() => []),
       fetchRcInfo(),
-    ]).then(([betas, builds, rc]) => {
+      fetchBuildMeta(device).catch(() => null),
+      fetchReleaseVisibility(),
+    ]).then(([betas, builds, rc, nightly, visibility]) => {
       // Same visibility rules as the homepage flasher.
       const rcAsset =
         rc.enabled && rc.release && !rc.hiddenDevices.includes(device)
@@ -132,8 +126,17 @@ function BuildArchive() {
               filename: rcAsset.name,
             }]
           : []),
-        ...(BOOTLOADERS[device]
-          ? [{ group: 'Bootloader', label: BOOTLOADERS[device].split('/').pop(), meta: [], href: BOOTLOADERS[device], filename: BOOTLOADERS[device].split('/').pop() }]
+        ...(nightly?.status === 'success' &&
+        (nightly.devices || []).includes(device) &&
+        !(visibility.hidden?.nightly || []).includes(device)
+          ? [{
+              group: 'Nightly',
+              label: `CrossPoint Nightly ${nightly.version || ''}`.trim(),
+              meta: [nightly.buildDate && new Date(nightly.buildDate).toLocaleDateString()],
+              // x3/x4 share one image, served without a device param.
+              href: `/api/build/firmware${isXteinkC3 ? '' : `?device=${device}`}`,
+              filename: `${device}-nightly.bin`,
+            }]
           : []),
       ]
       setData((prev) => ({ ...prev, [device]: rows }))
@@ -939,9 +942,9 @@ export default function DebugPage() {
                 </div>
               </ToolCard>
 
-              <ToolCard title="Betas, RC and bootloaders">
+              <ToolCard title="Betas, RC and nightlies">
                 <p className="mt-1 text-base text-stone-600 sm:text-sm">
-                  Visible betas, the latest release candidate, and the bundled bootloader for a device, each as a
+                  Visible betas, the latest release candidate, and the latest nightly for a device, each as a
                   separate <Mono>.bin</Mono>.
                 </p>
                 <BuildArchive />

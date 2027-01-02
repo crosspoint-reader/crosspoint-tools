@@ -279,9 +279,9 @@ export const DEVICE_INSTALLS = {
   },
   eego_a4: {
     name: 'EEGO Reader A4',
-    // Same esp32-s3-devkitc1-n16r8 board and base 16MB layout as papermono;
-    // its bootloader is already DIO/16MB/80m, matching the eego_a4 env.
-    bootloader: '/firmware/papermono-bootloader.bin',
+    // esp32-s3-devkitc1-n16r8 board, dio_opi core, base 16MB layout. The
+    // eego_a4 env builds a bootloader byte-identical to metalio-bootloader.bin.
+    bootloader: '/firmware/metalio-bootloader.bin',
     bootloaderOffset: 0x0,
     baudrate: 921600,
     resetAfterReconnect: true,
